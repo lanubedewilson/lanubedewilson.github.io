@@ -3,343 +3,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>El Rosco - Edición Duelo</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<title>El Rosco Multijugador</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:0}
-body{background:radial-gradient(circle at top,#0f2d6e 0%,#040c21 100%);color:#fff;min-height:100vh;overflow-x:hidden}
+body{background:radial-gradient(circle at top,#0f2d6e 0%,#040c21 100%);color:#fff;min-height:100vh;padding:14px}
 .hidden{display:none!important}
 button{cursor:pointer;border:none;border-radius:8px;font-weight:700;transition:transform .1s,opacity .2s}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.35;cursor:not-allowed}
-#setup-screen{max-width:520px;margin:40px auto;padding:25px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;text-align:center}
-#setup-screen h1{color:#ffd700;font-size:2rem;margin-bottom:8px;letter-spacing:1px}
-#setup-screen p{color:#cbd5e1;margin-bottom:20px;font-size:.95rem}
-.role-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.btn-role{padding:18px 12px;font-size:1.05rem;color:#fff;border:2px solid transparent}
-.btn-tv{background:#1d4ed8;border-color:#60a5fa}
-.btn-mod{background:#d97706;border-color:#fbbf24;color:#fff}
-.mod-connect{display:flex;gap:8px;justify-content:center;margin-top:15px}
-.mod-connect input{padding:12px;font-size:1.2rem;text-align:center;text-transform:uppercase;width:140px;border-radius:8px;border:2px solid #fbbf24;background:#0f172a;color:#fff;font-weight:700;letter-spacing:3px}
-#tv-screen{padding:12px 20px;display:flex;flex-direction:column;min-height:100vh;justify-content:space-between}
-.tv-header{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
-.room-badge{background:#1e293b;padding:5px 12px;border-radius:8px;font-size:.9rem;color:#93c5fd;border:1px solid #3b82f6}
-.room-badge strong{color:#ffd700;font-size:1.1rem;letter-spacing:2px}
-.duel-arena{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;margin:10px 0}
-.team-box{background:rgba(255,255,255,.05);border-radius:16px;padding:12px;border:2px solid rgba(255,255,255,.1);transition:all .3s}
-.team-box.active-turn{border-color:#ffd700;box-shadow:0 0 25px rgba(255,215,0,.25);background:rgba(255,255,255,.09)}
-.team-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;padding:0 10px}
-.team-name{font-size:1.3rem;font-weight:800;text-transform:uppercase}
-.azul-text{color:#60a5fa}.naranja-text{color:#fb923c}
-.player-turn-badge{background:#ffd700;color:#000;padding:3px 10px;border-radius:20px;font-size:.85rem;font-weight:800}
-.rosco-wrap{position:relative;width:330px;height:330px;margin:0 auto}
-.letra{position:absolute;width:32px;height:32px;border-radius:50%;background:#1e40af;border:2px solid #93c5fd;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:all .25s}
-.team-naranja .letra{background:#9a3412;border-color:#fdba74}
-.letra.activa{background:#f59e0b!important;border-color:#fff!important;color:#000!important;transform:translate(-50%,-50%) scale(1.3);z-index:10;box-shadow:0 0 14px #fbbf24}
+
+/* SETUP */
+.panel{max-width:520px;margin:30px auto;padding:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:16px;text-align:center}
+.panel h1{color:#ffd700;font-size:1.9rem;margin-bottom:8px;letter-spacing:1px}
+.panel p{color:#cbd5e1;font-size:.95rem;margin-bottom:18px}
+.role-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-role{padding:16px 10px;font-size:1rem;color:#fff;border:2px solid transparent}
+.btn-mod{background:#d97706;border-color:#fbbf24}
+.btn-ply{background:#1d4ed8;border-color:#60a5fa}
+.form-box{margin-top:18px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.form-box label{font-size:.82rem;color:#93c5fd;font-weight:700}
+.form-box input,.form-box select{width:100%;padding:11px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:1rem}
+.status-msg{margin-top:10px;color:#fbbf24;font-size:.88rem;min-height:20px;text-align:center}
+
+/* HEADER */
+.topbar{max-width:980px;margin:0 auto 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+.room-badge{background:#1e293b;padding:6px 12px;border-radius:8px;font-size:.9rem;color:#93c5fd;border:1px solid #3b82f6}
+.room-badge strong{color:#ffd700;font-size:1.15rem;letter-spacing:2px}
+.mem-badge{font-size:.82rem;color:#cbd5e1;display:flex;align-items:center;gap:8px}
+.btn-sm{padding:6px 10px;font-size:.78rem;background:#334155;color:#fff}
+
+/* MODERADOR */
+#mod-screen{max-width:900px;margin:0 auto}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:15px;margin-bottom:12px}
+.players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.p-chip{background:rgba(15,23,42,.8);border:2px solid #334155;border-radius:10px;padding:10px}
+.p-chip.active{border-color:#ffd700;box-shadow:0 0 18px rgba(255,215,0,.25)}
+.p-chip .pname{font-weight:800;font-size:1.05rem;margin-bottom:4px}
+.p-chip .pstats{font-size:.85rem;color:#cbd5e1;display:flex;justify-content:space-between}
+.cfg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cfg-row label{display:block;font-size:.78rem;color:#93c5fd;margin-bottom:4px;font-weight:700}
+.cfg-row input{width:100%;padding:9px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff}
+.q-box{background:#0f172a;border:2px solid #3b82f6;border-radius:12px;padding:14px;margin-bottom:10px}
+.q-meta{color:#fbbf24;font-weight:800;font-size:.9rem;text-transform:uppercase;margin-bottom:4px}
+.q-def{font-size:1.15rem;line-height:1.35}
+.ans-box{background:#022c22;border:2px solid #10b981;border-radius:10px;padding:12px;text-align:center;margin-bottom:10px}
+.ans-box span{display:block;font-size:.78rem;color:#6ee7b7;text-transform:uppercase}
+.ans-box strong{font-size:1.5rem;letter-spacing:1px}
+.action-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.action-btns button{padding:14px 8px;font-size:1rem;color:#fff}
+.btn-ok{background:#16a34a}.btn-paso{background:#eab308;color:#000!important}.btn-mal{background:#dc2626}
+.sub-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sub-btns button{padding:11px;font-size:.9rem;background:#2563eb;color:#fff}
+
+/* JUGADOR */
+#player-screen{max-width:680px;margin:0 auto;text-align:center}
+.turn-banner{padding:10px 14px;border-radius:10px;font-weight:800;font-size:1.05rem;margin-bottom:12px;background:#1e293b;border:2px solid #334155}
+.turn-banner.my-turn{background:rgba(245,158,11,.2);border-color:#ffd700;color:#fde047}
+.rosco-wrap{position:relative;width:320px;height:320px;margin:0 auto 14px}
+.letra{position:absolute;width:30px;height:30px;border-radius:50%;background:#1e40af;border:2px solid #93c5fd;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:all .2s}
+.letra.activa{background:#f59e0b!important;border-color:#fff!important;color:#000!important;transform:translate(-50%,-50%) scale(1.28);z-index:10;box-shadow:0 0 12px #fbbf24}
 .letra.correcta{background:#16a34a!important;border-color:#86efac!important}
 .letra.incorrecta{background:#dc2626!important;border-color:#fca5a5!important}
 .rosco-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
-.clock{font-size:2.6rem;font-weight:800;background:#020617;padding:4px 18px;border-radius:12px;border:2px solid #3b82f6;font-variant-numeric:tabular-nums}
+.clock{font-size:2.4rem;font-weight:800;background:#020617;padding:4px 16px;border-radius:12px;border:2px solid #3b82f6;font-variant-numeric:tabular-nums}
 .clock.low-time{border-color:#ef4444;color:#ef4444;animation:pulse .6s infinite}
-.score-pill{margin-top:6px;font-size:1rem;color:#cbd5e1}
-.score-pill span{color:#4ade80;font-weight:800;font-size:1.3rem}
-.jokers-bar{display:flex;justify-content:center;gap:8px;margin-top:8px}
-.joker-tag{font-size:.75rem;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
-.joker-tag.used{text-decoration:line-through;opacity:.35;background:#000}
-.tv-question-box{background:rgba(15,23,42,.85);border:2px solid #3b82f6;border-radius:14px;padding:16px 24px;text-align:center;max-width:950px;width:100%;margin:0 auto}
-.q-meta{color:#fbbf24;font-weight:800;font-size:1rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
-.q-text{font-size:1.45rem;font-weight:600;line-height:1.35;min-height:42px}
-.alert-banner{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;padding:12px 28px;border-radius:30px;font-weight:900;font-size:1.2rem;z-index:300;box-shadow:0 10px 25px rgba(0,0,0,.6);text-align:center}
-#victory-overlay{position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:201}
-.victory-card{background:linear-gradient(135deg,#1e3a8a,#0f172a);border:3px solid #ffd700;padding:35px 50px;border-radius:24px;box-shadow:0 0 50px rgba(255,215,0,.4)}
-.victory-card h2{font-size:2.8rem;color:#ffd700;margin-bottom:10px}
-.victory-card p{font-size:1.4rem;color:#e2e8f0}
-#mod-screen{max-width:750px;margin:0 auto;padding:15px}
-.mod-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:15px;margin-bottom:12px}
-.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.mod-card label{display:block;font-size:.8rem;color:#93c5fd;margin-bottom:4px;font-weight:700}
-.mod-card select,.mod-card input{width:100%;padding:9px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.95rem}
-.secret-answer-box{background:#022c22;border:2px solid #10b981;padding:14px;border-radius:10px;margin:10px 0;text-align:center}
-.secret-answer-box span{display:block;font-size:.8rem;color:#6ee7b7;text-transform:uppercase}
-.secret-answer-box strong{font-size:1.6rem;letter-spacing:1px}
-.action-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.action-btns button{padding:15px 8px;font-size:1rem;color:#fff}
-.btn-ok{background:#16a34a}.action-btns .btn-paso{background:#eab308;color:#000}.btn-mal{background:#dc2626}
-.sub-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.sub-btns button,.btn-wide{padding:11px;font-size:.9rem;color:#fff;background:#2563eb}
-.btn-wide{width:100%}
-.joker-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.joker-btns button{padding:9px 5px;font-size:.8rem;background:#7c3aed;color:#fff}
+.score-pill{margin-top:6px;font-size:.9rem;color:#cbd5e1}
+.score-pill span{color:#4ade80;font-weight:800}
+
+.mini-board{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.mini-card{background:rgba(15,23,42,.85);border:1px solid #334155;border-radius:8px;padding:7px 12px;font-size:.82rem;min-width:130px}
+.mini-card.active{border-color:#ffd700}
+
+.alert-banner{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;padding:10px 22px;border-radius:24px;font-weight:900;font-size:1rem;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.6)}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media(max-width:850px){.duel-arena{grid-template-columns:1fr}.rosco-wrap{width:290px;height:290px}}
+@media(max-width:520px){.cfg-row{grid-template-columns:1fr}.rosco-wrap{width:285px;height:285px}.letra{width:27px;height:27px;font-size:11px}}
 </style>
 </head>
 <body>
 
-<canvas id="confetti-canvas" class="hidden"></canvas>
 <div id="alert-banner" class="alert-banner hidden"></div>
 
-<div id="setup-screen">
-  <h1>EL ROSCO DUELO</h1>
-  <p>Selecciona cómo vas a usar este dispositivo</p>
+<!-- PANTALLA INICIAL -->
+<div id="setup-screen" class="panel">
+  <h1>EL ROSCO</h1>
+  <p>Hasta 3 jugadores en simultáneo + 1 moderador</p>
   <div class="role-btns">
-    <button class="btn-role btn-tv" onclick="initTV()">📺 Pantalla Jugadores<br><small style="font-weight:400">(PC / TV Pública)</small></button>
-    <button class="btn-role btn-mod" onclick="showModConnect()">📱 Consola Moderador<br><small style="font-weight:400">(Notebook / Celular)</small></button>
+    <button class="btn-role btn-mod" onclick="initModerator()">🎛️ Soy Moderador<br><small style="font-weight:400">(Crear sala)</small></button>
+    <button class="btn-role btn-ply" onclick="showJoinForm()">🙋 Soy Jugador<br><small style="font-weight:400">(Unirse a sala)</small></button>
   </div>
-  <div id="mod-connect-box" class="hidden">
-    <p style="margin-bottom:8px;font-size:.9rem">Ingresa el código de 4 letras que aparece en la PC:</p>
-    <div class="mod-connect">
-      <input type="text" id="room-code-input" maxlength="4" placeholder="ABCD">
-      <button class="btn-mod" style="padding:12px 20px" onclick="connectMod()">Conectar</button>
+
+  <div id="join-form" class="form-box hidden">
+    <div>
+      <label for="player-name">Tu nombre</label>
+      <input type="text" id="player-name" maxlength="16" placeholder="Ej: Juan">
     </div>
-    <p id="connect-status" style="margin-top:10px;color:#fbbf24;font-size:.85rem"></p>
+    <div>
+      <label for="room-code-input">Código de sala (4 letras)</label>
+      <input type="text" id="room-code-input" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:3px;font-weight:700;text-align:center">
+    </div>
+    <button class="btn-role btn-ply" style="margin-top:4px;width:100%" onclick="joinAsPlayer()">Conectar a la partida</button>
   </div>
+  <div id="status-msg" class="status-msg"></div>
 </div>
 
-<div id="tv-screen" class="hidden">
-  <div class="tv-header">
-    <div style="font-weight:800;color:#ffd700;letter-spacing:1px">EL ROSCO FAMILIAR</div>
-    <div id="tv-theme-label" style="font-size:.9rem;color:#cbd5e1">Temática: Cultura General</div>
-    <div class="room-badge">Código Moderador: <strong id="display-room-code">----</strong></div>
-  </div>
-  <div class="duel-arena">
-    <div class="team-box team-azul" id="box-0">
-      <div class="team-header">
-        <span class="team-name azul-text" id="name-0">Equipo Azul</span>
-        <span class="player-turn-badge" id="player-0">Jugador 1</span>
-      </div>
-      <div class="rosco-wrap" id="rosco-0">
-        <div class="rosco-center">
-          <div class="clock" id="clock-0">150</div>
-          <div class="score-pill">Aciertos: <span id="score-0">0</span>/25</div>
-        </div>
-      </div>
-      <div class="jokers-bar">
-        <span class="joker-tag" id="jk-0-consulta">📞 Consulta</span>
-        <span class="joker-tag" id="jk-0-mimica">🎭 Mímica</span>
-        <span class="joker-tag" id="jk-0-cambio">🔄 Cambio</span>
-      </div>
-    </div>
-    <div class="team-box team-naranja" id="box-1">
-      <div class="team-header">
-        <span class="team-name naranja-text" id="name-1">Equipo Naranja</span>
-        <span class="player-turn-badge" id="player-1">Jugador 1</span>
-      </div>
-      <div class="rosco-wrap" id="rosco-1">
-        <div class="rosco-center">
-          <div class="clock" id="clock-1">150</div>
-          <div class="score-pill">Aciertos: <span id="score-1">0</span>/25</div>
-        </div>
-      </div>
-      <div class="jokers-bar">
-        <span class="joker-tag" id="jk-1-consulta">📞 Consulta</span>
-        <span class="joker-tag" id="jk-1-mimica">🎭 Mímica</span>
-        <span class="joker-tag" id="jk-1-cambio">🔄 Cambio</span>
-      </div>
-    </div>
-  </div>
-  <div class="tv-question-box">
-    <div class="q-meta" id="tv-q-meta">Esperando al moderador</div>
-    <div class="q-text" id="tv-q-text">Ingresa el código en el otro dispositivo para comenzar.</div>
-  </div>
-</div>
-
-<div id="victory-overlay" class="hidden">
-  <div class="victory-card">
-    <h2 id="winner-title"></h2>
-    <p id="winner-subtitle"></p>
-  </div>
-</div>
-
+<!-- PANTALLA MODERADOR (HOST) -->
 <div id="mod-screen" class="hidden">
-  <div class="mod-card">
-    <div class="mod-grid">
-      <div><label>Equipo 1</label><input id="cfg-name0" value="Equipo Azul"></div>
-      <div><label>Equipo 2</label><input id="cfg-name1" value="Equipo Naranja"></div>
-      <div><label>Temática</label><select id="cfg-theme">
-        <option value="general">Cultura General</option>
-        <option value="argentina">Argentina y Música</option>
-        <option value="cine">Cine y Series</option>
-        <option value="familiar">Familiar</option>
-        <option value="mix">Mezcla Aleatoria</option>
-      </select></div>
-      <div><label>Segundos por equipo</label><input id="cfg-time" type="number" min="10" value="150"></div>
-      <div><label>Jugadores por equipo</label><select id="cfg-mode">
-        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-        <option value="7" selected>7</option>
-      </select></div>
+  <div class="topbar">
+    <div style="font-weight:800;color:#ffd700">🎛️ CONSOLA MODERADOR</div>
+    <div class="room-badge">Código de sala: <strong id="mod-room-code">----</strong></div>
+    <div class="mem-badge">
+      <span id="mem-counter">Usadas: 0 / 75</span>
+      <button class="btn-sm" onclick="resetHistory()">Reiniciar historial</button>
     </div>
-    <button class="btn-wide" onclick="sendStartNewGame()">Nueva partida</button>
   </div>
-  <div class="mod-card">
-    <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px">
-      <span id="mod-turn-label">-</span><span id="mod-clock-label">-</span>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong>Jugadores conectados (<span id="conn-count">0</span>/3)</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:.82rem;color:#93c5fd">Tiempo (seg):</label>
+        <input type="number" id="cfg-time" value="150" min="30" max="600" style="width:76px;padding:6px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff">
+        <button id="btn-start" class="btn-role btn-mod" style="padding:8px 16px;font-size:.9rem" onclick="startGame()" disabled>🚀 Iniciar Partida</button>
+      </div>
     </div>
-    <div class="q-meta" id="mod-q-meta"></div>
-    <div class="q-text" id="mod-q-text">Esperando datos de la PC...</div>
-    <div class="secret-answer-box"><span>Respuesta</span><strong id="mod-secret-ans">-</strong></div>
-    <button class="btn-wide" id="mod-btn-timer" onclick="sendCmd('toggleTimer')">▶️ Reanudar Reloj</button>
+    <div id="mod-players-grid" class="players-grid">
+      <div style="color:#94a3b8;font-size:.9rem;padding:8px">Esperando que se conecten jugadores con el código de arriba...</div>
+    </div>
+  </div>
+
+  <div id="mod-game-panel" class="card hidden">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.95rem">
+      <div>Turno: <strong id="mod-turn-name" style="color:#ffd700">-</strong></div>
+      <div>Reloj: <strong id="mod-turn-clock">-</strong></div>
+    </div>
+    <div class="q-box">
+      <div class="q-meta" id="mod-q-meta">LETRA</div>
+      <div class="q-def" id="mod-q-def">Definición</div>
+    </div>
+    <div class="ans-box">
+      <span>Respuesta correcta (solo la ve el moderador)</span>
+      <strong id="mod-q-ans">---</strong>
+    </div>
     <div class="action-btns">
-      <button class="btn-ok" onclick="sendCmd('correcta')">✅ Correcta</button>
-      <button class="btn-paso" onclick="sendCmd('pasapalabra')">⏭️ Pasapalabra</button>
-      <button class="btn-mal" onclick="sendCmd('incorrecta')">❌ Incorrecta</button>
-    </div>
-    <div class="joker-btns">
-      <button id="mod-jk-consulta" onclick="sendCmd('joker','consulta')">📞 Consulta</button>
-      <button id="mod-jk-mimica" onclick="sendCmd('joker','mimica')">🎭 Mímica</button>
-      <button id="mod-jk-cambio" onclick="sendCmd('joker','cambio')">🔄 Cambio</button>
+      <button class="btn-ok" onclick="modAction('correcta')">✅ Correcta</button>
+      <button class="btn-paso" onclick="modAction('pasapalabra')">⏭️ Pasapalabra</button>
+      <button class="btn-mal" onclick="modAction('incorrecta')">❌ Incorrecta</button>
     </div>
     <div class="sub-btns">
-      <button onclick="sendCmd('switchTeam')">🔁 Cambiar turno</button>
-      <button id="btn-bote" class="hidden" onclick="sendCmd('playBote')">💰 Jugar por el bote</button>
+      <button id="mod-btn-timer" onclick="toggleTimer()">▶️ Iniciar Reloj</button>
+      <button onclick="manualSwitchTurn()">🔄 Pasar al siguiente jugador</button>
     </div>
   </div>
+</div>
+
+<!-- PANTALLA JUGADOR -->
+<div id="player-screen" class="hidden">
+  <div class="topbar">
+    <div style="font-weight:800;color:#60a5fa" id="ply-my-name">Jugador</div>
+    <div class="room-badge">Sala: <strong id="ply-room-code">----</strong></div>
+  </div>
+
+  <div id="ply-turn-banner" class="turn-banner">Esperando que el moderador inicie la partida...</div>
+
+  <div class="rosco-wrap" id="ply-rosco">
+    <div class="rosco-center">
+      <div class="clock" id="ply-clock">150</div>
+      <div class="score-pill">Aciertos: <span id="ply-score">0</span>/25</div>
+    </div>
+  </div>
+
+  <div class="q-box" id="ply-q-box" style="text-align:center">
+    <div class="q-meta" id="ply-q-meta">-</div>
+    <div class="q-def" id="ply-q-def">Cuando comience la partida verás la definición en turno.</div>
+  </div>
+
+  <div id="ply-mini-board" class="mini-board"></div>
 </div>
 
 <script>
-const DB = {
-general: [
-{l:"A",t:"Empieza con A",d:"Montaña más alta de América, ubicada en la cordillera de los Andes.",r:"ACONCAGUA"},
-{l:"B",t:"Empieza con B",d:"Ciencia que estudia los seres vivos.",r:"BIOLOGÍA"},
-{l:"C",t:"Empieza con C",d:"Capital de Venezuela.",r:"CARACAS"},
-{l:"D",t:"Empieza con D",d:"Polígono de diez lados.",r:"DECÁGONO"},
-{l:"E",t:"Empieza con E",d:"Línea imaginaria que divide la Tierra en dos hemisferios.",r:"ECUADOR"},
-{l:"F",t:"Empieza con F",d:"Proceso por el cual las plantas fabrican su alimento con luz solar.",r:"FOTOSÍNTESIS"},
-{l:"G",t:"Empieza con G",d:"Conjunto enorme de estrellas, gas y polvo unidos por la gravedad.",r:"GALAXIA"},
-{l:"H",t:"Empieza con H",d:"Elemento químico más ligero y abundante del universo.",r:"HIDRÓGENO"},
-{l:"I",t:"Empieza con I",d:"País asiático cuya capital es Nueva Delhi.",r:"INDIA"},
-{l:"J",t:"Empieza con J",d:"Planeta más grande del Sistema Solar.",r:"JÚPITER"},
-{l:"L",t:"Empieza con L",d:"Capital de Perú.",r:"LIMA"},
-{l:"M",t:"Empieza con M",d:"Planeta rojo, cuarto desde el Sol.",r:"MARTE"},
-{l:"N",t:"Empieza con N",d:"Gas que constituye aproximadamente el 78% del aire que respiramos.",r:"NITRÓGENO"},
-{l:"Ñ",t:"Contiene la Ñ",d:"Ave corredora sudamericana parecida al avestruz.",r:"ÑANDÚ"},
-{l:"O",t:"Empieza con O",d:"Sentido corporal con el que se perciben los olores.",r:"OLFATO"},
-{l:"P",t:"Empieza con P",d:"Cordillera que separa España de Francia.",r:"PIRINEOS"},
-{l:"Q",t:"Empieza con Q",d:"Ciencia que estudia la composición y propiedades de la materia.",r:"QUÍMICA"},
-{l:"R",t:"Empieza con R",d:"Movimiento de la Tierra sobre su propio eje.",r:"ROTACIÓN"},
-{l:"S",t:"Empieza con S",d:"Desierto cálido más grande del mundo.",r:"SAHARA"},
-{l:"T",t:"Empieza con T",d:"Instrumento meteorológico que mide la temperatura.",r:"TERMÓMETRO"},
-{l:"U",t:"Empieza con U",d:"Séptimo planeta del Sistema Solar.",r:"URANO"},
-{l:"V",t:"Empieza con V",d:"Segundo planeta del Sistema Solar, el más caluroso.",r:"VENUS"},
-{l:"X",t:"Contiene la X",d:"Gas indispensable para la respiración de los seres vivos.",r:"OXÍGENO"},
-{l:"Y",t:"Empieza con Y",d:"Moneda oficial de Japón.",r:"YEN"},
-{l:"Z",t:"Empieza con Z",d:"Ciencia que estudia a los animales.",r:"ZOOLOGÍA"}
-],
-argentina: [
-{l:"A",t:"Empieza con A",d:"Infusión tradicional argentina que se toma con bombilla sin azúcar.",r:"AMARGO (MATE)"},
-{l:"B",t:"Empieza con B",d:"Instrumento de fuelle esencial en las orquestas de tango.",r:"BANDONEÓN"},
-{l:"C",t:"Empieza con C",d:"Cerro multicolor emblemático de Purmamarca, Jujuy.",r:"CERRO DE LOS SIETE COLORES"},
-{l:"D",t:"Empieza con D",d:"Manjar tradicional hecho con leche y azúcar caramelizada.",r:"DULCE DE LECHE"},
-{l:"E",t:"Empieza con E",d:"Masa rellena de carne, pollo o humita que se cocina al horno o frita.",r:"EMPANADA"},
-{l:"F",t:"Empieza con F",d:"Género musical y danza tradicional de las provincias argentinas.",r:"FOLKLORE"},
-{l:"G",t:"Empieza con G",d:"Jinete tradicional de las llanuras argentinas.",r:"GAUCHO"},
-{l:"H",t:"Empieza con H",d:"Postre frío cremoso muy popular en Argentina.",r:"HELADO"},
-{l:"I",t:"Empieza con I",d:"Famosas cataratas ubicadas en la provincia de Misiones.",r:"IGUAZÚ"},
-{l:"J",t:"Empieza con J",d:"Provincia del norte argentino donde está la Quebrada de Humahuaca.",r:"JUJUY"},
-{l:"L",t:"Empieza con L",d:"Apodo de la selección femenina de hockey sobre césped de Argentina.",r:"LEONAS"},
-{l:"M",t:"Empieza con M",d:"Provincia cuyana famosa por sus vinos y el Malbec.",r:"MENDOZA"},
-{l:"N",t:"Empieza con N",d:"Provincia patagónica donde se encuentra San Martín de los Andes.",r:"NEUQUÉN"},
-{l:"Ñ",t:"Contiene la Ñ",d:"Pasta de papa que se come tradicionalmente los días 29 de cada mes.",r:"ÑOQUIS"},
-{l:"O",t:"Empieza con O",d:"Monumento blanco ubicado en la Avenida 9 de Julio de Buenos Aires.",r:"OBELISCO"},
-{l:"P",t:"Empieza con P",d:"Glaciar más famoso del Parque Nacional Los Glaciares en Santa Cruz.",r:"PERITO MORENO"},
-{l:"Q",t:"Empieza con Q",d:"Ciudad y marca de cerveza fundada en 1888 en Buenos Aires.",r:"QUILMES"},
-{l:"R",t:"Empieza con R",d:"Ciudad santafesina cuna de la bandera argentina y de Lionel Messi.",r:"ROSARIO"},
-{l:"S",t:"Empieza con S",d:"Banda de rock liderada por Gustavo Cerati.",r:"SODA STEREO"},
-{l:"T",t:"Empieza con T",d:"Provincia más pequeña de Argentina, conocida como el Jardín de la República.",r:"TUCUMÁN"},
-{l:"U",t:"Empieza con U",d:"Ciudad más austral del mundo, capital de Tierra del Fuego.",r:"USHUAIA"},
-{l:"V",t:"Empieza con V",d:"Bebida alcohólica obtenida de la uva, bebida nacional argentina.",r:"VINO"},
-{l:"X",t:"Contiene la X",d:"Automóvil de alquiler con conductor de color negro y amarillo en Buenos Aires.",r:"TAXI"},
-{l:"Y",t:"Empieza con Y",d:"Hierba con la que se prepara el mate.",r:"YERBA"},
-{l:"Z",t:"Empieza con Z",d:"Danza folklórica argentina de pareja suelta con pañuelo.",r:"ZAMBA"}
-],
-cine: [
-{l:"A",t:"Empieza con A",d:"Película de James Cameron ambientada en la luna Pandora.",r:"AVATAR"},
-{l:"B",t:"Empieza con B",d:"Superhéroe de Ciudad Gótica sin superpoderes.",r:"BATMAN"},
-{l:"C",t:"Empieza con C",d:"Muñeco diabólico poseído por un asesino serial.",r:"CHUCKY"},
-{l:"D",t:"Empieza con D",d:"Estudio creador de Mickey Mouse y El Rey León.",r:"DISNEY"},
-{l:"E",t:"Empieza con E",d:"Extraterrestre amigo de Elliott que quería llamar a su casa.",r:"E.T."},
-{l:"F",t:"Empieza con F",d:"Película animada de Disney protagonizada por Elsa y Anna.",r:"FROZEN"},
-{l:"G",t:"Empieza con G",d:"Película de gladiadores romanos protagonizada por Russell Crowe.",r:"GLADIADOR"},
-{l:"H",t:"Empieza con H",d:"Joven mago de cicatriz en forma de rayo en la frente.",r:"HARRY POTTER"},
-{l:"I",t:"Empieza con I",d:"Identidad de superhéroe de Tony Stark.",r:"IRON MAN"},
-{l:"J",t:"Empieza con J",d:"Enemigo principal de Batman, también llamado el Guasón.",r:"JOKER"},
-{l:"L",t:"Empieza con L",d:"Princesa de Star Wars hermana gemela de Luke Skywalker.",r:"LEIA"},
-{l:"M",t:"Empieza con M",d:"Película de ciencia ficción donde Neo elige entre la píldora roja o azul.",r:"MATRIX"},
-{l:"N",t:"Empieza con N",d:"Pez payaso perdido que su padre Marlin busca por todo el océano.",r:"NEMO"},
-{l:"Ñ",t:"Contiene la Ñ",d:"Nombre del personaje de El Chavo del 8 hijo del Señor Barriga.",r:"ÑOÑO"},
-{l:"O",t:"Empieza con O",d:"Premio más famoso de la industria del cine en Hollywood.",r:"OSCAR"},
-{l:"P",t:"Empieza con P",d:"Niño que nunca crecía y vivía en el País de Nunca Jamás.",r:"PETER PAN"},
-{l:"Q",t:"Empieza con Q",d:"Banda británica liderada por Freddie Mercury.",r:"QUEEN"},
-{l:"R",t:"Empieza con R",d:"Boxeador de Filadelfia interpretado por Sylvester Stallone.",r:"ROCKY"},
-{l:"S",t:"Empieza con S",d:"Ogro verde que vive en un pantano junto a Burro.",r:"SHREK"},
-{l:"T",t:"Empieza con T",d:"Transatlántico que se hundió en 1912, protagonizado por DiCaprio.",r:"TITANIC"},
-{l:"U",t:"Empieza con U",d:"Villana pulpo de la película La Sirenita.",r:"ÚRSULA"},
-{l:"V",t:"Empieza con V",d:"Apellido del villano Darth de Star Wars.",r:"VADER"},
-{l:"X",t:"Contiene la X",d:"Grupo de mutantes liderado por el Profesor Charles Xavier.",r:"X-MEN"},
-{l:"Y",t:"Empieza con Y",d:"Maestro Jedi pequeño y verde que habla al revés.",r:"YODA"},
-{l:"Z",t:"Empieza con Z",d:"Justiciero enmascarado de California que marca una Z con su espada.",r:"ZORRO"}
-],
-familiar: [
-{l:"A",t:"Empieza con A",d:"Insecto trabajador que vive en colonias y produce miel.",r:"ABEJA"},
-{l:"B",t:"Empieza con B",d:"Vehículo de dos ruedas que se mueve pedaleando.",r:"BICICLETA"},
-{l:"C",t:"Empieza con C",d:"Animal de cuello largo y jorobas que vive en el desierto.",r:"CAMELLO"},
-{l:"D",t:"Empieza con D",d:"Mamífero marino muy inteligente que salta fuera del agua.",r:"DELFÍN"},
-{l:"E",t:"Empieza con E",d:"Objeto de cristal en el que se refleja nuestra imagen.",r:"ESPEJO"},
-{l:"F",t:"Empieza con F",d:"Deporte que se juega con los pies entre dos equipos de once jugadores.",r:"FÚTBOL"},
-{l:"G",t:"Empieza con G",d:"Felino doméstico que maúlla y persigue ratones.",r:"GATO"},
-{l:"H",t:"Empieza con H",d:"Alimento que ponen las gallinas, con cáscara, clara y yema.",r:"HUEVO"},
-{l:"I",t:"Empieza con I",d:"Estación más fría del año.",r:"INVIERNO"},
-{l:"J",t:"Empieza con J",d:"Producto que usamos con agua para lavarnos las manos.",r:"JABÓN"},
-{l:"L",t:"Empieza con L",d:"Conjunto de hojas de papel impresas y encuadernadas para leer.",r:"LIBRO"},
-{l:"M",t:"Empieza con M",d:"Fruta redonda de piel roja, verde o amarilla, famosa en los cuentos.",r:"MANZANA"},
-{l:"N",t:"Empieza con N",d:"Agua helada que cae de las nubes en copos blancos.",r:"NIEVE"},
-{l:"Ñ",t:"Contiene la Ñ",d:"Recipiente lleno de dulces que se rompe con un palo en los cumpleaños.",r:"PIÑATA"},
-{l:"O",t:"Empieza con O",d:"Órgano del cuerpo humano que nos permite ver.",r:"OJO"},
-{l:"P",t:"Empieza con P",d:"Comida italiana redonda con salsa de tomate y queso derretido.",r:"PIZZA"},
-{l:"Q",t:"Empieza con Q",d:"Producto lácteo favorito de los ratones.",r:"QUESO"},
-{l:"R",t:"Empieza con R",d:"Flor perfumada con espinas en el tallo.",r:"ROSA"},
-{l:"S",t:"Empieza con S",d:"Asiento con respaldo y cuatro patas.",r:"SILLA"},
-{l:"T",t:"Empieza con T",d:"Animal con caparazón duro que camina muy despacio.",r:"TORTUGA"},
-{l:"U",t:"Empieza con U",d:"Fruta pequeña que crece en racimos y sirve para hacer vino.",r:"UVA"},
-{l:"V",t:"Empieza con V",d:"Animal de granja que da leche y hace muuu.",r:"VACA"},
-{l:"X",t:"Contiene la X",d:"Instrumento musical de percusión con barras de madera o metal.",r:"XILÓFONO"},
-{l:"Y",t:"Empieza con Y",d:"Juguete redondo que sube y baja enrollado en un hilo.",r:"YOYÓ"},
-{l:"Z",t:"Empieza con Z",d:"Verdura alargada de color naranja que comen los conejos.",r:"ZANAHORIA"}
-]
-};
-const COMODINES_EXTRA = {
-A:{t:"Comodín con A",d:"Persona que viaja al espacio en una nave.",r:"ASTRONAUTA"},
-B:{t:"Comodín con B",d:"Animal mamífero más grande del planeta que vive en el océano.",r:"BALLENA"},
-C:{t:"Comodín con C",d:"Reptil grande de ríos y pantanos con mandíbulas muy fuertes.",r:"COCODRILO"},
-D:{t:"Comodín con D",d:"Reptil gigante prehistórico ya extinguido.",r:"DINOSAURIO"},
-E:{t:"Comodín con E",d:"Insecto con caparazón duro que hace bolitas.",r:"ESCARABAJO"},
-F:{t:"Comodín con F",d:"Ave zancuda de plumaje rosado.",r:"FLAMENCO"},
-G:{t:"Comodín con G",d:"Golosina blanda y elástica que se mastica sin tragar.",r:"GOMA DE MASCAR (CHICLE)"},
-H:{t:"Comodín con H",d:"Aeronave con hélices grandes en la parte superior.",r:"HELICÓPTERO"},
-I:{t:"Comodín con I",d:"Casa tradicional hecha con bloques de nieve.",r:"IGLÚ"},
-J:{t:"Comodín con J",d:"Felino manchado más grande de América.",r:"JAGUAR"},
-L:{t:"Comodín con L",d:"Felino conocido como el rey de la selva.",r:"LEÓN"},
-M:{t:"Comodín con M",d:"Primate que trepa árboles y come bananas.",r:"MONO"},
-N:{t:"Comodín con N",d:"Fruta cítrica redonda de color anaranjado.",r:"NARANJA"},
-Ñ:{t:"Comodín con Ñ",d:"Mamífero herbívoro africano de cuernos curvos.",r:"ÑU"},
-O:{t:"Comodín con O",d:"Mamífero grande y peludo que hiberna en invierno.",r:"OSO"},
-P:{t:"Comodín con P",d:"Ave de gran cola con ojos de colores que abre en abanico.",r:"PAVO REAL"},
-Q:{t:"Comodín con Q",d:"Ave sagrada de plumaje verde y rojo de Centroamérica.",r:"QUETZAL"},
-R:{t:"Comodín con R",d:"Mamífero terrestre con uno o dos cuernos en el hocico.",r:"RINOCERONTE"},
-S:{t:"Comodín con S",d:"Reptil sin patas que se arrastra y muda la piel.",r:"SERPIENTE"},
-T:{t:"Comodín con T",d:"Felino rayado de Asia.",r:"TIGRE"},
-U:{t:"Comodín con U",d:"Ave negra y blanca famosa por llevarse objetos brillantes.",r:"URRACA"},
-V:{t:"Comodín con V",d:"Murciélago que se alimenta de sangre o personaje de terror.",r:"VAMPIRO"},
-X:{t:"Comodín contiene X",d:"Deporte de combate en un ring con guantes.",r:"BOXEO"},
-Y:{t:"Comodín con Y",d:"Buey peludo de las montañas del Tíbet.",r:"YAK"},
-Z:{t:"Comodín con Z",d:"Mamífero astuto de cola esponjosa y pelaje rojizo.",r:"ZORRO"}
-};
+// ==================== BANCO DE PREGUNTAS (75: 3 por letra) ====================
+const BANCO = [
+  // A
+  {id:"A1",l:"A",t:"Empieza con A",d:"Montaña más alta de América, ubicada en la cordillera de los Andes.",r:"ACONCAGUA"},
+  {id:"A2",l:"A",t:"Empieza con A",d:"Insecto trabajador que vive en colonias y produce miel.",r:"ABEJA"},
+  {id:"A3",l:"A",t:"Empieza con A",d:"Persona que viaja al espacio en una nave.",r:"ASTRONAUTA"},
+  // B
+  {id:"B1",l:"B",t:"Empieza con B",d:"Ciencia que estudia los seres vivos.",r:"BIOLOGÍA"},
+  {id:"B2",l:"B",t:"Empieza con B",d:"Instrumento de fuelle esencial en las orquestas de tango.",r:"BANDONEÓN"},
+  {id:"B3",l:"B",t:"Empieza con B",d:"Vehículo de dos ruedas que se mueve pedaleando.",r:"BICICLETA"},
+  // C
+  {id:"C1",l:"C",t:"Empieza con C",d:"Capital de Venezuela.",r:"CARACAS"},
+  {id:"C2",l:"C",t:"Empieza con C",d:"Reptil grande de ríos y pantanos con mandíbulas muy fuertes.",r:"COCODRILO"},
+  {id:"C3",l:"C",t:"Empieza con C",d:"Animal de cuello largo y jorobas que vive en el desierto.",r:"CAMELLO"},
+  // D
+  {id:"D1",l:"D",t:"Empieza con D",d:"Polígono de diez lados.",r:"DECÁGONO"},
+  {id:"D2",l:"D",t:"Empieza con D",d:"Manjar tradicional hecho con leche y azúcar caramelizada.",r:"DULCE DE LECHE"},
+  {id:"D3",l:"D",t:"Empieza con D",d:"Mamífero marino muy inteligente que salta fuera del agua.",r:"DELFÍN"},
+  // E
+  {id:"E1",l:"E",t:"Empieza con E",d:"Línea imaginaria que divide la Tierra en dos hemisferios.",r:"ECUADOR"},
+  {id:"E2",l:"E",t:"Empieza con E",d:"Masa rellena de carne, pollo o humita que se cocina al horno o frita.",r:"EMPANADA"},
+  {id:"E3",l:"E",t:"Empieza con E",d:"Objeto de cristal en el que se refleja nuestra imagen.",r:"ESPEJO"},
+  // F
+  {id:"F1",l:"F",t:"Empieza con F",d:"Proceso por el cual las plantas fabrican su alimento con luz solar.",r:"FOTOSÍNTESIS"},
+  {id:"F2",l:"F",t:"Empieza con F",d:"Deporte que se juega con los pies entre dos equipos de once jugadores.",r:"FÚTBOL"},
+  {id:"F3",l:"F",t:"Empieza con F",d:"Ave zancuda de plumaje rosado.",r:"FLAMENCO"},
+  // G
+  {id:"G1",l:"G",t:"Empieza con G",d:"Conjunto enorme de estrellas, gas y polvo unidos por la gravedad.",r:"GALAXIA"},
+  {id:"G2",l:"G",t:"Empieza con G",d:"Jinete tradicional de las llanuras argentinas.",r:"GAUCHO"},
+  {id:"G3",l:"G",t:"Empieza con G",d:"Felino doméstico que maúlla y persigue ratones.",r:"GATO"},
+  // H
+  {id:"H1",l:"H",t:"Empieza con H",d:"Elemento químico más ligero y abundante del universo.",r:"HIDRÓGENO"},
+  {id:"H2",l:"H",t:"Empieza con H",d:"Aeronave con hélices grandes en la parte superior.",r:"HELICÓPTERO"},
+  {id:"H3",l:"H",t:"Empieza con H",d:"Alimento que ponen las gallinas, con cáscara, clara y yema.",r:"HUEVO"},
+  // I
+  {id:"I1",l:"I",t:"Empieza con I",d:"País asiático cuya capital es Nueva Delhi.",r:"INDIA"},
+  {id:"I2",l:"I",t:"Empieza con I",d:"Famosas cataratas ubicadas en la provincia de Misiones.",r:"IGUAZÚ"},
+  {id:"I3",l:"I",t:"Empieza con I",d:"Casa tradicional hecha con bloques de nieve.",r:"IGLÚ"},
+  // J
+  {id:"J1",l:"J",t:"Empieza con J",d:"Planeta más grande del Sistema Solar.",r:"JÚPITER"},
+  {id:"J2",l:"J",t:"Empieza con J",d:"Provincia del norte argentino donde está la Quebrada de Humahuaca.",r:"JUJUY"},
+  {id:"J3",l:"J",t:"Empieza con J",d:"Felino manchado más grande de América.",r:"JAGUAR"},
+  // L
+  {id:"L1",l:"L",t:"Empieza con L",d:"Capital de Perú.",r:"LIMA"},
+  {id:"L2",l:"L",t:"Empieza con L",d:"Apodo de la selección femenina de hockey sobre césped de Argentina.",r:"LEONAS"},
+  {id:"L3",l:"L",t:"Empieza con L",d:"Conjunto de hojas de papel impresas y encuadernadas para leer.",r:"LIBRO"},
+  // M
+  {id:"M1",l:"M",t:"Empieza con M",d:"Planeta rojo, cuarto desde el Sol.",r:"MARTE"},
+  {id:"M2",l:"M",t:"Empieza con M",d:"Provincia cuyana famosa por sus vinos y el Malbec.",r:"MENDOZA"},
+  {id:"M3",l:"M",t:"Empieza con M",d:"Fruta redonda de piel roja, verde o amarilla, famosa en los cuentos.",r:"MANZANA"},
+  // N
+  {id:"N1",l:"N",t:"Empieza con N",d:"Gas que constituye aproximadamente el 78% del aire que respiramos.",r:"NITRÓGENO"},
+  {id:"N2",l:"N",t:"Empieza con N",d:"Provincia patagónica donde se encuentra San Martín de los Andes.",r:"NEUQUÉN"},
+  {id:"N3",l:"N",t:"Empieza con N",d:"Fruta cítrica redonda de color anaranjado.",r:"NARANJA"},
+  // Ñ
+  {id:"Ñ1",l:"Ñ",t:"Contiene la Ñ",d:"Ave corredora sudamericana parecida al avestruz.",r:"ÑANDÚ"},
+  {id:"Ñ2",l:"Ñ",t:"Contiene la Ñ",d:"Pasta de papa que se come tradicionalmente los días 29 de cada mes.",r:"ÑOQUIS"},
+  {id:"Ñ3",l:"Ñ",t:"Contiene la Ñ",d:"Recipiente lleno de dulces que se rompe con un palo en los cumpleaños.",r:"PIÑATA"},
+  // O
+  {id:"O1",l:"O",t:"Empieza con O",d:"Sentido corporal con el que se perciben los olores.",r:"OLFATO"},
+  {id:"O2",l:"O",t:"Empieza con O",d:"Monumento blanco ubicado en la Avenida 9 de Julio de Buenos Aires.",r:"OBELISCO"},
+  {id:"O3",l:"O",t:"Empieza con O",d:"Mamífero grande y peludo que hiberna en invierno.",r:"OSO"},
+  // P
+  {id:"P1",l:"P",t:"Empieza con P",d:"Cordillera que separa España de Francia.",r:"PIRINEOS"},
+  {id:"P2",l:"P",t:"Empieza con P",d:"Glaciar más famoso del Parque Nacional Los Glaciares en Santa Cruz.",r:"PERITO MORENO"},
+  {id:"P3",l:"P",t:"Empieza con P",d:"Comida italiana redonda con salsa de tomate y queso derretido.",r:"PIZZA"},
+  // Q
+  {id:"Q1",l:"Q",t:"Empieza con Q",d:"Ciencia que estudia la composición y propiedades de la materia.",r:"QUÍMICA"},
+  {id:"Q2",l:"Q",t:"Empieza con Q",d:"Ciudad y marca de cerveza fundada en 1888 en Buenos Aires.",r:"QUILMES"},
+  {id:"Q3",l:"Q",t:"Empieza con Q",d:"Producto lácteo favorito de los ratones.",r:"QUESO"},
+  // R
+  {id:"R1",l:"R",t:"Empieza con R",d:"Movimiento de la Tierra sobre su propio eje.",r:"ROTACIÓN"},
+  {id:"R2",l:"R",t:"Empieza con R",d:"Ciudad santafesina cuna de la bandera argentina.",r:"ROSARIO"},
+  {id:"R3",l:"R",t:"Empieza con R",d:"Flor perfumada con espinas en el tallo.",r:"ROSA"},
+  // S
+  {id:"S1",l:"S",t:"Empieza con S",d:"Desierto cálido más grande del mundo.",r:"SAHARA"},
+  {id:"S2",l:"S",t:"Empieza con S",d:"Banda de rock liderada por Gustavo Cerati.",r:"SODA STEREO"},
+  {id:"S3",l:"S",t:"Empieza con S",d:"Reptil sin patas que se arrastra y muda la piel.",r:"SERPIENTE"},
+  // T
+  {id:"T1",l:"T",t:"Empieza con T",d:"Instrumento meteorológico que mide la temperatura.",r:"TERMÓMETRO"},
+  {id:"T2",l:"T",t:"Empieza con T",d:"Provincia más pequeña de Argentina, conocida como el Jardín de la República.",r:"TUCUMÁN"},
+  {id:"T3",l:"T",t:"Empieza con T",d:"Animal con caparazón duro que camina muy despacio.",r:"TORTUGA"},
+  // U
+  {id:"U1",l:"U",t:"Empieza con U",d:"Séptimo planeta del Sistema Solar.",r:"URANO"},
+  {id:"U2",l:"U",t:"Empieza con U",d:"Ciudad más austral del mundo, capital de Tierra del Fuego.",r:"USHUAIA"},
+  {id:"U3",l:"U",t:"Empieza con U",d:"Fruta pequeña que crece en racimos y sirve para hacer vino.",r:"UVA"},
+  // V
+  {id:"V1",l:"V",t:"Empieza con V",d:"Segundo planeta del Sistema Solar, el más caluroso.",r:"VENUS"},
+  {id:"V2",l:"V",t:"Empieza con V",d:"Bebida alcohólica obtenida de la uva, bebida nacional argentina.",r:"VINO"},
+  {id:"V3",l:"V",t:"Empieza con V",d:"Animal de granja que da leche y hace muuu.",r:"VACA"},
+  // X
+  {id:"X1",l:"X",t:"Contiene la X",d:"Gas indispensable para la respiración de los seres vivos.",r:"OXÍGENO"},
+  {id:"X2",l:"X",t:"Contiene la X",d:"Instrumento musical de percusión con barras de madera o metal.",r:"XILÓFONO"},
+  {id:"X3",l:"X",t:"Contiene la X",d:"Deporte de combate en un ring con guantes.",r:"BOXEO"},
+  // Y
+  {id:"Y1",l:"Y",t:"Empieza con Y",d:"Moneda oficial de Japón.",r:"YEN"},
+  {id:"Y2",l:"Y",t:"Empieza con Y",d:"Hierba con la que se prepara el mate.",r:"YERBA"},
+  {id:"Y3",l:"Y",t:"Empieza con Y",d:"Juguete redondo que sube y baja enrollado en un hilo.",r:"YOYÓ"},
+  // Z
+  {id:"Z1",l:"Z",t:"Empieza con Z",d:"Ciencia que estudia a los animales.",r:"ZOOLOGÍA"},
+  {id:"Z2",l:"Z",t:"Empieza con Z",d:"Danza folklórica argentina de pareja suelta con pañuelo.",r:"ZAMBA"},
+  {id:"Z3",l:"Z",t:"Empieza con Z",d:"Verdura alargada de color naranja que comen los conejos.",r:"ZANAHORIA"}
+];
 
+const LETRAS = ["A","B","C","D","E","F","G","H","I","J","L","M","N","Ñ","O","P","Q","R","S","T","U","V","X","Y","Z"];
+const LS_KEY = "rosco_wilson_usadas_v1";
+
+// ==================== AUDIO ====================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playTone(freq, type, dur, vol=0.2) {
-  if(audioCtx.state === 'suspended') audioCtx.resume();
+function playTone(freq, type, dur, vol=0.18) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type; osc.frequency.value = freq;
@@ -349,324 +302,361 @@ function playTone(freq, type, dur, vol=0.2) {
   osc.start(); osc.stop(audioCtx.currentTime + dur);
 }
 const SFX = {
-  ok: () => { playTone(523.25,'sine',0.15); setTimeout(()=>playTone(659.25,'sine',0.25),100); },
-  mal: () => playTone(160,'sawtooth',0.35,0.25),
-  paso: () => playTone(380,'triangle',0.15),
-  tick: () => playTone(800,'sine',0.05,0.1),
-  win: () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',0.4,0.25),i*140))
+  ok: () => { playTone(523.25,'sine',0.15); setTimeout(()=>playTone(659.25,'sine',0.22),90); },
+  mal: () => { playTone(160,'sawtooth',0.32,0.22); },
+  paso: () => { playTone(380,'triangle',0.14); },
+  tick: () => { playTone(820,'sine',0.05,0.1); }
 };
 
-let peer = null, conn = null;
-let gameState = null, timerInterval = null, consultaInterval = null, alertTimeout = null, victoryShown = false;
-const $ = id => document.getElementById(id);
+// ==================== MEMORIA LOCALSTORAGE ====================
+function getUsedIds() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+  catch { return []; }
+}
+function saveUsedIds(ids) {
+  localStorage.setItem(LS_KEY, JSON.stringify([...new Set(ids)]));
+  updateMemCounter();
+}
+function resetHistory() {
+  localStorage.removeItem(LS_KEY);
+  updateMemCounter();
+  showAlert("Historial de preguntas reiniciado");
+}
+function updateMemCounter() {
+  const el = document.getElementById('mem-counter');
+  if (el) el.innerText = `Usadas: ${getUsedIds().length} / ${BANCO.length}`;
+}
 
-function buildRoscoData(themeKey) {
-  const keys = Object.keys(DB);
-  return Array.from({length: 25}, (_, i) => {
-    const src = themeKey === 'mix' ? DB[keys[Math.floor(Math.random()*keys.length)]][i] : DB[themeKey][i];
-    return { ...src, status: 'pendiente' };
+function buildUniqueRosco(usedSet) {
+  return LETRAS.map(letra => {
+    const opciones = BANCO.filter(q => q.l === letra);
+    let disponibles = opciones.filter(q => !usedSet.has(q.id));
+    if (disponibles.length === 0) {
+      // Si se agotaron las de esta letra, se reciclan solo las de esta letra
+      opciones.forEach(q => usedSet.delete(q.id));
+      disponibles = opciones;
+    }
+    const elegida = disponibles[Math.floor(Math.random() * disponibles.length)];
+    usedSet.add(elegida.id);
+    return { id: elegida.id, l: elegida.l, t: elegida.t, d: elegida.d, r: elegida.r, status: 'pendiente' };
   });
 }
 
-function initTV() {
-  if(audioCtx.state === 'suspended') audioCtx.resume();
-  $('setup-screen').classList.add('hidden');
-  $('tv-screen').classList.remove('hidden');
+// ==================== ESTADO Y PEERJS ====================
+let peer = null;
+let modConns = []; // [{ peerId, name, conn }]
+let hostConn = null;
+let myPeerId = null;
+let gameState = null;
+let timerInterval = null;
+
+function showJoinForm() {
+  document.getElementById('join-form').classList.remove('hidden');
+}
+
+function showAlert(txt) {
+  const b = document.getElementById('alert-banner');
+  b.innerText = txt; b.classList.remove('hidden');
+  setTimeout(() => b.classList.add('hidden'), 3200);
+}
+
+// ----- MODO MODERADOR (HOST) -----
+function initModerator() {
   const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-  $('display-room-code').innerText = code;
-  peer = new Peer('rosco-wilson-' + code);
-  peer.on('error', e => showAlert('Error de conexión (' + e.type + '). Recarga la página.'));
-  peer.on('connection', c => {
-    conn = c;
-    c.on('data', data => handleModCommand(data));
-    c.on('open', () => {
-      showAlert("📱 ¡Moderador Conectado!");
-      if(!gameState) startNewGame({theme:'general', time:150, mode:7});
-      else syncToMod();
-    });
-  });
-}
+  document.getElementById('status-msg').innerText = "Creando sala...";
+  peer = new Peer('rosco-mod-' + code);
 
-function showModConnect() {
-  $('mod-connect-box').classList.remove('hidden');
-}
-
-function connectMod() {
-  const code = $('room-code-input').value.trim().toUpperCase();
-  if(code.length !== 4) return;
-  const status = $('connect-status');
-  status.innerText = "Conectando con la PC...";
-  if(peer) peer.destroy();
-  peer = new Peer();
-  peer.on('error', e => status.innerText = e.type === 'peer-unavailable' ? "No existe ese código. Revísalo en la PC." : "Error de conexión: " + e.type);
   peer.on('open', () => {
-    conn = peer.connect('rosco-wilson-' + code);
-    conn.on('data', state => updateModUI(state));
-    conn.on('open', () => {
-      $('setup-screen').classList.add('hidden');
-      $('mod-screen').classList.remove('hidden');
+    document.getElementById('setup-screen').classList.add('hidden');
+    document.getElementById('mod-screen').classList.remove('hidden');
+    document.getElementById('mod-room-code').innerText = code;
+    updateMemCounter();
+  });
+
+  peer.on('connection', c => {
+    c.on('data', msg => {
+      if (msg.type === 'join') {
+        if (modConns.length >= 3) {
+          c.send({ type: 'error', msg: 'La sala ya está llena (máximo 3 jugadores).' });
+          return;
+        }
+        if (modConns.some(p => p.peerId === c.peer)) return;
+        modConns.push({ peerId: c.peer, name: msg.name || `Jugador ${modConns.length + 1}`, conn: c });
+        c.send({ type: 'joined', peerId: c.peer, name: msg.name });
+        showAlert(`Se conectó ${msg.name}`);
+        renderModLobby();
+      }
     });
-    conn.on('close', () => alert("Se perdió la conexión con la PC. Recarga y vuelve a conectar."));
+    c.on('close', () => {
+      modConns = modConns.filter(p => p.peerId !== c.peer);
+      renderModLobby();
+    });
+  });
+
+  peer.on('error', err => {
+    document.getElementById('status-msg').innerText = "Error de red: " + err.type;
   });
 }
 
-function hideVictory() {
-  $('victory-overlay').classList.add('hidden');
-  $('confetti-canvas').classList.add('hidden');
+function renderModLobby() {
+  document.getElementById('conn-count').innerText = modConns.length;
+  document.getElementById('btn-start').disabled = modConns.length === 0;
+  const grid = document.getElementById('mod-players-grid');
+
+  if (modConns.length === 0) {
+    grid.innerHTML = `<div style="color:#94a3b8;font-size:.9rem;padding:8px">Esperando que se conecten jugadores con el código de arriba...</div>`;
+    return;
+  }
+
+  if (!gameState) {
+    grid.innerHTML = modConns.map((p, i) => `
+      <div class="p-chip">
+        <div class="pname">${i + 1}. ${p.name}</div>
+        <div class="pstats"><span>Listo para jugar</span></div>
+      </div>
+    `).join('');
+  } else {
+    renderModUI();
+  }
 }
 
-function startNewGame(cfg) {
+function startGame() {
   stopTimer();
-  clearInterval(consultaInterval);
-  victoryShown = false;
-  hideVictory();
-  const time = parseInt(cfg.time) || 150;
-  const newTeam = name => ({ name, time, playerIdx: 1, letterIdx: 0, rosco: buildRoscoData(cfg.theme), jokers: {consulta:false, mimica:false, cambio:false} });
+  const timeVal = parseInt(document.getElementById('cfg-time').value) || 150;
+  const usedSet = new Set(getUsedIds());
+
+  const players = modConns.map(p => ({
+    peerId: p.peerId,
+    name: p.name,
+    time: timeVal,
+    letterIdx: 0,
+    rosco: buildUniqueRosco(usedSet)
+  }));
+
+  saveUsedIds([...usedSet]);
+
   gameState = {
-    theme: cfg.theme,
-    maxPlayers: parseInt(cfg.mode),
-    activeTeam: 0,
+    started: true,
+    activeIdx: 0,
     running: false,
-    playForBote: false,
-    winner: null,
-    teams: [newTeam(cfg.name0 || 'Equipo Azul'), newTeam(cfg.name1 || 'Equipo Naranja')]
+    players
   };
-  renderTV();
-  syncToMod();
+
+  document.getElementById('mod-game-panel').classList.remove('hidden');
+  broadcastState();
+  renderModUI();
 }
 
-const hasPending = t => t.time > 0 && t.rosco.some(x => x.status === 'pendiente');
-
-function handleModCommand(msg) {
-  if(msg.cmd === 'newGame') return startNewGame(msg.cfg);
-  if(!gameState) return;
-  const t = gameState.teams[gameState.activeTeam];
-  const currentQ = t.rosco[t.letterIdx];
-
-  if(msg.cmd === 'playBote') {
-    if(gameState.winner === null || gameState.winner < 0) return;
-    gameState.playForBote = true;
-    gameState.activeTeam = gameState.winner;
-    const w = gameState.teams[gameState.winner];
-    if(w.rosco[w.letterIdx].status !== 'pendiente') advanceLetter(gameState.winner);
-    hideVictory();
-  }
-  else {
-    // Partida terminada: solo se admite "nueva partida" o "bote"
-    if(gameState.winner !== null && !gameState.playForBote) return;
-
-    if(msg.cmd === 'toggleTimer') {
-      if(gameState.running) stopTimer();
-      else startTimer();
+function broadcastState() {
+  if (!gameState) return;
+  modConns.forEach(p => {
+    if (p.conn && p.conn.open) {
+      p.conn.send({ type: 'state', state: gameState });
     }
-    else if(['correcta','incorrecta','pasapalabra'].includes(msg.cmd)) {
-      if(currentQ.status !== 'pendiente' || t.time <= 0) return;
-      if(msg.cmd === 'pasapalabra') SFX.paso();
-      else {
-        currentQ.status = msg.cmd;
-        msg.cmd === 'correcta' ? SFX.ok() : SFX.mal();
-      }
-      advanceLetter(gameState.activeTeam);
-      // Con acierto se sigue jugando, salvo que no queden letras
-      if(msg.cmd !== 'correcta' || !hasPending(t)) {
-        stopTimer();
-        if(!checkVictory()) switchTurn();
-      } else checkVictory();
-    }
-    else if(msg.cmd === 'switchTeam') {
-      stopTimer();
-      switchTurn();
-    }
-    else if(msg.cmd === 'joker') {
-      const jk = msg.val;
-      if(t.jokers[jk] || currentQ.status !== 'pendiente') return;
-      t.jokers[jk] = true;
-      if(jk === 'consulta') {
-        stopTimer();
-        showAlert(`📞 CONSULTA AL EQUIPO (${t.name}): ¡10 SEGUNDOS!`);
-        let c = 10;
-        clearInterval(consultaInterval);
-        consultaInterval = setInterval(() => {
-          c--; SFX.tick();
-          if(c <= 0) { clearInterval(consultaInterval); showAlert("⏰ ¡TIEMPO DE CONSULTA TERMINADO!"); }
-        }, 1000);
-      } else if(jk === 'mimica') {
-        showAlert(`🎭 ¡COMODÍN DE MÍMICA / TARAREO ACTIVADO!`);
-      } else if(jk === 'cambio') {
-        Object.assign(currentQ, COMODINES_EXTRA[currentQ.l]);
-        showAlert(`🔄 ¡CAMBIO DE PREGUNTA EN LA LETRA ${currentQ.l}!`);
-      }
-    }
-  }
-  renderTV();
-  syncToMod();
+  });
 }
 
-function advanceLetter(teamIdx) {
-  const t = gameState.teams[teamIdx];
+function renderModUI() {
+  if (!gameState) return;
+  const grid = document.getElementById('mod-players-grid');
+  grid.innerHTML = gameState.players.map((p, i) => {
+    const ok = p.rosco.filter(x => x.status === 'correcta').length;
+    const err = p.rosco.filter(x => x.status === 'incorrecta').length;
+    return `
+      <div class="p-chip ${i === gameState.activeIdx ? 'active' : ''}">
+        <div class="pname">${p.name}</div>
+        <div class="pstats">
+          <span>✅ ${ok} · ❌ ${err}</span>
+          <span>⏱️ ${p.time}s</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const cur = gameState.players[gameState.activeIdx];
+  const q = cur.rosco[cur.letterIdx];
+  document.getElementById('mod-turn-name').innerText = cur.name;
+  document.getElementById('mod-turn-clock').innerText = `${cur.time}s ${gameState.running ? '(Corriendo)' : '(Pausado)'}`;
+  document.getElementById('mod-q-meta').innerText = `${q.t} — LETRA ${q.l}`;
+  document.getElementById('mod-q-def').innerText = q.d;
+  document.getElementById('mod-q-ans').innerText = q.r;
+  document.getElementById('mod-btn-timer').innerText = gameState.running ? "⏸️ Pausar Reloj" : "▶️ Reanudar Reloj";
+}
+
+function advanceLetter(player) {
   let tries = 0;
   do {
-    t.letterIdx = (t.letterIdx + 1) % 25;
+    player.letterIdx = (player.letterIdx + 1) % player.rosco.length;
     tries++;
-  } while(t.rosco[t.letterIdx].status !== 'pendiente' && tries < 25);
+  } while (player.rosco[player.letterIdx].status !== 'pendiente' && tries <= player.rosco.length);
 }
 
-function switchTurn() {
-  if(gameState.playForBote) return;
-  const cur = gameState.teams[gameState.activeTeam];
-  if(gameState.maxPlayers > 1) cur.playerIdx = (cur.playerIdx % gameState.maxPlayers) + 1;
-  const other = 1 - gameState.activeTeam;
-  if(hasPending(gameState.teams[other])) gameState.activeTeam = other;
+function switchToNextPlayer() {
+  const total = gameState.players.length;
+  for (let step = 1; step <= total; step++) {
+    const nextIdx = (gameState.activeIdx + step) % total;
+    const p = gameState.players[nextIdx];
+    const hasPend = p.rosco.some(x => x.status === 'pendiente');
+    if (hasPend && p.time > 0) {
+      gameState.activeIdx = nextIdx;
+      return;
+    }
+  }
+  stopTimer();
+  showAlert("¡Partida finalizada!");
+}
+
+function modAction(action) {
+  if (!gameState) return;
+  const cur = gameState.players[gameState.activeIdx];
+  const q = cur.rosco[cur.letterIdx];
+  if (q.status !== 'pendiente') return;
+
+  if (action === 'correcta') {
+    q.status = 'correcta';
+    SFX.ok();
+    advanceLetter(cur);
+    if (!cur.rosco.some(x => x.status === 'pendiente')) {
+      stopTimer();
+      switchToNextPlayer();
+    }
+  } else if (action === 'incorrecta') {
+    q.status = 'incorrecta';
+    SFX.mal();
+    stopTimer();
+    advanceLetter(cur);
+    switchToNextPlayer();
+  } else if (action === 'pasapalabra') {
+    SFX.paso();
+    stopTimer();
+    advanceLetter(cur);
+    switchToNextPlayer();
+  }
+
+  broadcastState();
+  renderModUI();
+}
+
+function manualSwitchTurn() {
+  if (!gameState) return;
+  stopTimer();
+  switchToNextPlayer();
+  broadcastState();
+  renderModUI();
+}
+
+function toggleTimer() {
+  if (!gameState) return;
+  if (gameState.running) stopTimer();
+  else startTimer();
+  broadcastState();
+  renderModUI();
 }
 
 function startTimer() {
-  if(gameState.running || !hasPending(gameState.teams[gameState.activeTeam])) return;
+  if (gameState.running) return;
   gameState.running = true;
   timerInterval = setInterval(() => {
-    const t = gameState.teams[gameState.activeTeam];
-    t.time--;
-    if(t.time <= 10) SFX.tick();
-    if(t.time <= 0) {
-      t.time = 0;
-      stopTimer();
-      SFX.mal();
-      showAlert(`⌛ ¡SE ACABÓ EL TIEMPO DE ${t.name.toUpperCase()}!`);
-      if(!checkVictory()) switchTurn();
+    const cur = gameState.players[gameState.activeIdx];
+    if (cur.time > 0) {
+      cur.time--;
+      if (cur.time <= 10) SFX.tick();
+      if (cur.time === 0) {
+        SFX.mal();
+        stopTimer();
+        showAlert(`¡Se acabó el tiempo de ${cur.name}!`);
+        switchToNextPlayer();
+      }
+      broadcastState();
+      renderModUI();
     }
-    renderTV();
-    syncToMod();
   }, 1000);
 }
 
 function stopTimer() {
+  if (!gameState) return;
+  gameState.running = false;
   clearInterval(timerInterval);
-  if(gameState) gameState.running = false;
 }
 
-function checkVictory() {
-  if(gameState.playForBote || victoryShown) return false;
-  const [t0, t1] = gameState.teams;
-  const count = (t, s) => t.rosco.filter(x => x.status === s).length;
-  const ok0 = count(t0,'correcta'), ok1 = count(t1,'correcta');
-  const pend0 = t0.time > 0 ? count(t0,'pendiente') : 0;
-  const pend1 = t1.time > 0 ? count(t1,'pendiente') : 0;
-
-  let winnerIdx = null, reason = "";
-  if(ok0 > ok1 + pend1) { winnerIdx = 0; reason = `Victoria matemática (${ok0} a ${ok1})`; }
-  else if(ok1 > ok0 + pend0) { winnerIdx = 1; reason = `Victoria matemática (${ok1} a ${ok0})`; }
-  else if(pend0 === 0 && pend1 === 0) {
-    // Aquí los aciertos están empatados: decide la cantidad de errores
-    const err0 = count(t0,'incorrecta'), err1 = count(t1,'incorrecta');
-    if(err0 === err1) { winnerIdx = -1; reason = `¡Empate perfecto en ${ok0} aciertos!`; }
-    else { winnerIdx = err0 < err1 ? 0 : 1; reason = `Empate en ${ok0} aciertos (gana por menos errores)`; }
+// ----- MODO JUGADOR -----
+function joinAsPlayer() {
+  const name = document.getElementById('player-name').value.trim();
+  const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+  if (!name || code.length !== 4) {
+    document.getElementById('status-msg').innerText = "Ingresá tu nombre y el código de 4 letras.";
+    return;
   }
-  if(winnerIdx === null) return false;
+  document.getElementById('status-msg').innerText = "Conectando con el moderador...";
+  peer = new Peer();
 
-  stopTimer();
-  victoryShown = true;
-  gameState.winner = winnerIdx;
-  SFX.win();
-  $('winner-title').innerText = winnerIdx === -1 ? "¡EMPATE HISTÓRICO!" : `🏆 ¡GANÓ ${gameState.teams[winnerIdx].name.toUpperCase()}!`;
-  $('winner-subtitle').innerText = reason;
-  $('victory-overlay').classList.remove('hidden');
-  launchConfetti();
-  return true;
-}
-
-function renderTV() {
-  if(!gameState) return;
-  const themesMap = {general:'Cultura General',argentina:'Argentina y Música',cine:'Cine y Series',familiar:'Familiar',mix:'Mezcla Aleatoria'};
-  $('tv-theme-label').innerText = "Temática: " + (themesMap[gameState.theme] || gameState.theme);
-
-  gameState.teams.forEach((t, idx) => {
-    $('name-'+idx).innerText = t.name;
-    $('player-'+idx).innerText = gameState.maxPlayers > 1 ? `Jugador ${t.playerIdx}` : 'Individual';
-    const clk = $('clock-'+idx);
-    clk.innerText = t.time;
-    clk.className = 'clock' + (t.time <= 10 && t.time > 0 ? ' low-time' : '');
-    $('score-'+idx).innerText = t.rosco.filter(x=>x.status==='correcta').length;
-    $('box-'+idx).className = `team-box ${idx===0?'team-azul':'team-naranja'}` + (gameState.activeTeam===idx ? ' active-turn' : '');
-    ['consulta','mimica','cambio'].forEach(jk => {
-      $(`jk-${idx}-${jk}`).className = 'joker-tag' + (t.jokers[jk] ? ' used' : '');
+  peer.on('open', id => {
+    myPeerId = id;
+    hostConn = peer.connect('rosco-mod-' + code);
+    hostConn.on('open', () => {
+      hostConn.send({ type: 'join', name });
     });
-    const wrap = $('rosco-'+idx);
-    const radius = wrap.offsetWidth * 0.43;
-    const center = wrap.offsetWidth / 2;
-    t.rosco.forEach((item, i) => {
-      let el = $(`t${idx}-l${i}`);
-      if(!el) { el = document.createElement('div'); el.id = `t${idx}-l${i}`; el.innerText = item.l; wrap.appendChild(el); }
-      const ang = (i / 25) * 2 * Math.PI - Math.PI / 2;
-      el.style.left = (center + radius * Math.cos(ang)) + 'px';
-      el.style.top = (center + radius * Math.sin(ang)) + 'px';
-      el.className = 'letra' + (item.status !== 'pendiente' ? ' '+item.status : (gameState.activeTeam===idx && t.letterIdx===i ? ' activa' : ''));
+    hostConn.on('data', msg => {
+      if (msg.type === 'error') {
+        document.getElementById('status-msg').innerText = msg.msg;
+      } else if (msg.type === 'joined') {
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('player-screen').classList.remove('hidden');
+        document.getElementById('ply-my-name').innerText = msg.name;
+        document.getElementById('ply-room-code').innerText = code;
+      } else if (msg.type === 'state') {
+        renderPlayerUI(msg.state);
+      }
     });
   });
-  const actT = gameState.teams[gameState.activeTeam];
-  const actQ = actT.rosco[actT.letterIdx];
-  $('tv-q-meta').innerText = `${actT.name.toUpperCase()} • ${actQ.t} (${actQ.l})`;
-  $('tv-q-text').innerText = actQ.d;
+
+  peer.on('error', err => {
+    document.getElementById('status-msg').innerText = "No se pudo conectar: " + err.type;
+  });
 }
 
-window.addEventListener('resize', renderTV);
+function renderPlayerUI(state) {
+  const meIdx = state.players.findIndex(p => p.peerId === myPeerId);
+  if (meIdx === -1) return;
+  const me = state.players[meIdx];
+  const activePlayer = state.players[state.activeIdx];
+  const isMyTurn = state.activeIdx === meIdx;
 
-function syncToMod() {
-  if(conn && conn.open && gameState) conn.send(gameState);
-}
+  const banner = document.getElementById('ply-turn-banner');
+  banner.className = 'turn-banner' + (isMyTurn ? ' my-turn' : '');
+  banner.innerText = isMyTurn ? "¡ES TU TURNO!" : `Turno de ${activePlayer.name}`;
 
-function sendStartNewGame() {
-  if(!conn || !conn.open) return alert("No hay conexión con la PC.");
-  if(!confirm("¿Empezar una partida nueva?")) return;
-  const val = id => $(id).value;
-  conn.send({ cmd: 'newGame', cfg: { theme: val('cfg-theme'), time: val('cfg-time'), mode: val('cfg-mode'), name0: val('cfg-name0'), name1: val('cfg-name1') } });
-}
+  const clk = document.getElementById('ply-clock');
+  clk.innerText = me.time;
+  clk.className = 'clock' + (me.time <= 10 && me.time > 0 ? ' low-time' : '');
+  document.getElementById('ply-score').innerText = me.rosco.filter(x => x.status === 'correcta').length;
 
-function sendCmd(cmd, val=null) {
-  if(conn && conn.open) conn.send({cmd, val});
-}
+  const wrap = document.getElementById('ply-rosco');
+  const radius = wrap.offsetWidth * 0.43;
+  const center = wrap.offsetWidth / 2;
+  me.rosco.forEach((item, i) => {
+    let el = document.getElementById(`ply-l-${i}`);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = `ply-l-${i}`;
+      el.innerText = item.l;
+      wrap.appendChild(el);
+    }
+    const ang = (i / me.rosco.length) * 2 * Math.PI - Math.PI / 2;
+    el.style.left = (center + radius * Math.cos(ang)) + 'px';
+    el.style.top = (center + radius * Math.sin(ang)) + 'px';
+    el.className = 'letra' + (item.status !== 'pendiente' ? ' ' + item.status : (isMyTurn && me.letterIdx === i ? ' activa' : ''));
+  });
 
-function updateModUI(state) {
-  const actT = state.teams[state.activeTeam];
-  const actQ = actT.rosco[actT.letterIdx];
-  $('mod-turn-label').innerText = `${actT.name} (${state.maxPlayers>1 ? 'Jug. '+actT.playerIdx : '1v1'})`;
-  $('mod-clock-label').innerText = actT.time + 's' + (state.running ? ' (Corriendo)' : ' (Pausado)');
-  $('mod-q-meta').innerText = `${actQ.t} — LETRA ${actQ.l}`;
-  $('mod-q-text').innerText = actQ.d;
-  $('mod-secret-ans').innerText = actQ.r;
-  $('mod-btn-timer').innerText = state.running ? "⏸️ Pausar Reloj" : "▶️ Reanudar Reloj";
-  ['consulta','mimica','cambio'].forEach(jk => $('mod-jk-'+jk).disabled = actT.jokers[jk]);
-  const w = state.winner;
-  const canBote = w !== null && w >= 0 && !state.playForBote && hasPending(state.teams[w]);
-  $('btn-bote').classList.toggle('hidden', !canBote);
-}
+  const q = activePlayer.rosco[activePlayer.letterIdx];
+  document.getElementById('ply-q-meta').innerText = `${activePlayer.name} • ${q.t} (${q.l})`;
+  document.getElementById('ply-q-def').innerText = q.d;
 
-function showAlert(txt) {
-  const b = $('alert-banner');
-  b.innerText = txt; b.classList.remove('hidden');
-  clearTimeout(alertTimeout);
-  alertTimeout = setTimeout(() => b.classList.add('hidden'), 4000);
-}
-
-function launchConfetti() {
-  const canvas = $('confetti-canvas');
-  canvas.classList.remove('hidden');
-  const ctx = canvas.getContext('2d');
-  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  const pieces = Array.from({length:140}, () => ({
-    x: Math.random()*canvas.width, y: Math.random()*canvas.height - canvas.height,
-    r: Math.random()*7+4, c: ['#ffd700','#60a5fa','#fb923c','#4ade80','#f472b6'][Math.floor(Math.random()*5)],
-    v: Math.random()*3+2, a: Math.random()*6.28
-  }));
-  function frame() {
-    if(canvas.classList.contains('hidden')) return;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    pieces.forEach(p => {
-      p.y += p.v; p.x += Math.sin(p.a += 0.04);
-      if(p.y > canvas.height) p.y = -10;
-      ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r*1.5);
-    });
-    requestAnimationFrame(frame);
-  }
-  frame();
+  const mini = document.getElementById('ply-mini-board');
+  mini.innerHTML = state.players.map((p, i) => {
+    const ok = p.rosco.filter(x => x.status === 'correcta').length;
+    return `<div class="mini-card ${i === state.activeIdx ? 'active' : ''}"><strong>${p.name}</strong><br>✅ ${ok} · ⏱️ ${p.time}s</div>`;
+  }).join('');
 }
 </script>
 </body>
