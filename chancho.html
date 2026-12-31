@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chancho Va! - Multijugador GP</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#14532d 0%,#052e16 100%);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;overflow-x:hidden}
+.hidden{display:none!important}
+button{cursor:pointer;border:none;border-radius:10px;font-weight:800;transition:transform .1s,opacity .2s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+.card-box{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;width:100%;max-width:480px;margin-bottom:12px;text-align:center}
+h1{color:#fde047;font-size:1.9rem;margin-bottom:4px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.subtitle{color:#bbf7d0;font-size:.9rem;margin-bottom:16px}
+input,select{width:100%;padding:12px;border-radius:8px;border:2px solid #22c55e;background:#022c22;color:#fff;font-size:1rem;font-weight:700;margin-bottom:10px;text-align:center}
+label{display:block;text-align:left;font-size:.8rem;color:#86efac;margin-bottom:4px;font-weight:700}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{background:#eab308;color:#000;padding:14px;font-size:1.05rem;width:100%}
+.btn-secondary{background:#16a34a;color:#fff;padding:14px;font-size:1.05rem;width:100%}
+
+/* Lobby */
+.room-code-big{font-size:2.4rem;letter-spacing:6px;color:#fde047;background:#022c22;padding:10px;border-radius:12px;border:2px dashed #eab308;margin:8px 0;font-weight:900}
+.player-list{list-style:none;margin:12px 0;text-align:left}
+.player-list li{background:rgba(255,255,255,.1);padding:8px 12px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;font-weight:700}
+
+/* Mesa de Juego */
+.top-bar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:rgba(0,0,0,.4);padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:.9rem}
+.pass-info{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:20px;font-size:.85rem;color:#fde047;margin-bottom:10px}
+.timer-bar{font-size:1.4rem;font-weight:900;color:#fff;background:#dc2626;padding:6px 18px;border-radius:20px;display:inline-block;margin-bottom:12px}
+
+/* Cartas Españolas */
+.hand{display:flex;justify-content:center;gap:16px;margin:12px 0}
+.spanish-card{width:125px;height:185px;background:#fffbeb;border-radius:14px;border:4px solid #d1d5db;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:10px;cursor:pointer;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.5);transition:all .2s}
+.spanish-card.selected{border-color:#eab308;transform:translateY(-14px);box-shadow:0 12px 25px rgba(234,179,8,.6)}
+.spanish-card.selected::after{content:"PASAR ➔";position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#eab308;color:#000;font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:10px}
+.card-corner{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:1.3rem;line-height:1}
+.card-corner.bottom{transform:rotate(180deg)}
+.card-center{font-size:3.2rem;line-height:1}
+.palo-oros{color:#d97706}.palo-copas{color:#dc2626}.palo-espadas{color:#1d4ed8}.palo-bastos{color:#15803d}
+
+/* Botón Chancho Gigante */
+#chancho-btn{width:100%;padding:22px;font-size:1.6rem;border-radius:16px;margin-top:10px;text-transform:uppercase;letter-spacing:1px}
+.btn-chancho-idle{background:#374151;color:#9ca3af}
+.btn-chancho-ready{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 0 25px #22c55e;animation:pulse .6s infinite}
+.btn-chancho-panic{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 0 30px #ef4444;animation:pulse .4s infinite}
+.btn-chancho-done{background:#0284c7;color:#fff}
+
+/* Tabla GP */
+.gp-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}
+.gp-table th,.gp-table td{padding:8px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
+.gp-table th{color:#86efac;font-size:.8rem}
+.pts-badge{background:#eab308;color:#000;padding:2px 8px;border-radius:12px;font-weight:900}
+.pts-neg{background:#dc2626;color:#fff}
+
+/* Banners y Confeti */
+#chancho-va-banner{position:fixed;top:35%;left:50%;transform:translate(-50%,-50%);background:#eab308;color:#000;font-size:2.4rem;font-weight:900;padding:18px 36px;border-radius:24px;z-index:150;box-shadow:0 15px 40px rgba(0,0,0,.8);border:4px solid #fff;text-align:center}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:200}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas" class="hidden"></canvas>
+<div id="chancho-va-banner" class="hidden">🐷 ¡CHANCHO VA!</div>
+
+<!-- 1. INICIO -->
+<div id="screen-home" class="card-box">
+  <h1>🐷 ¡CHANCHO VA!</h1>
+  <p class="subtitle">Cartas Españolas + Puntuación Estilo GP</p>
+  <label>Tu Nombre o Apodo</label>
+  <input type="text" id="player-name" placeholder="Ej: Juan" maxlength="14">
+
+  <div style="border-top:1px solid rgba(255,255,255,.15);padding-top:14px;margin-top:6px">
+    <div class="grid-2">
+      <div>
+        <label>Rondas Totales</label>
+        <select id="cfg-rounds">
+          <option value="3">3 Rondas</option>
+          <option value="5" selected>5 Rondas</option>
+          <option value="7">7 Rondas</option>
+          <option value="10">10 Rondas</option>
+        </select>
+      </div>
+      <div>
+        <label>Segundos por Pase</label>
+        <select id="cfg-pace">
+          <option value="4">4s (Frenético)</option>
+          <option value="6" selected>6s (Normal)</option>
+          <option value="8">8s (Tranquilo)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="createRoom()">👑 Crear Nueva Sala</button>
+  </div>
+
+  <div style="border-top:1px solid rgba(255,255,255,.15);padding-top:14px;margin-top:14px">
+    <label>¿Tenés código de sala? Uníte acá:</label>
+    <div class="grid-2">
+      <input type="text" id="join-code" placeholder="CÓDIGO" maxlength="4" style="text-transform:uppercase;margin:0;letter-spacing:3px">
+      <button class="btn-secondary" onclick="joinRoom()">Entrar ➔</button>
+    </div>
+  </div>
+  <p id="home-status" style="color:#fde047;font-size:.85rem;margin-top:10px"></p>
+</div>
+
+<!-- 2. LOBBY -->
+<div id="screen-lobby" class="card-box hidden">
+  <h2>Sala de Espera</h2>
+  <p style="font-size:.85rem;color:#bbf7d0">Compartí este código con los jugadores:</p>
+  <div class="room-code-big" id="lobby-code">----</div>
+  <button style="background:#0284c7;color:#fff;padding:8px 14px;font-size:.85rem;margin-bottom:10px" onclick="copyInvite()">📋 Copiar Enlace de Invitación</button>
+
+  <p style="font-size:.85rem;color:#fde047;font-weight:700">Orden de pase (en ronda):</p>
+  <ul class="player-list" id="lobby-players"></ul>
+
+  <div id="host-controls" class="hidden">
+    <button class="btn-primary" id="btn-start-game" onclick="hostStartMatch()">🚀 Iniciar Partida (Mín. 3 jug.)</button>
+  </div>
+  <p id="guest-wait-msg" style="color:#bbf7d0;font-size:.9rem">Esperando que el anfitrión inicie la partida...</p>
+</div>
+
+<!-- 3. JUEGO ACTIVO -->
+<div id="screen-game" class="hidden" style="width:100%;max-width:480px;text-align:center">
+  <div class="top-bar">
+    <span>Ronda <strong id="game-round" style="color:#fde047">1/5</strong></span>
+    <span id="game-my-name" style="font-weight:800">Jugador</span>
+    <span>Puntos: <strong id="game-my-pts" style="color:#4ade80">0</strong></span>
+  </div>
+
+  <div class="card-box">
+    <div class="pass-info">Tu carta pasa a: <strong id="next-player-name">---</strong></div>
+    <div><span class="timer-bar" id="pass-timer">⏱️ 6s</span></div>
+    <p style="font-size:.85rem;color:#bbf7d0">Tocá la carta que querés descartar:</p>
+
+    <div class="hand" id="my-hand"></div>
+
+    <button id="chancho-btn" class="btn-chancho-idle" disabled onclick="pressChancho()">Esperando par...</button>
+  </div>
+</div>
+
+<!-- 4. RESULTADOS DE RONDA / FINAL -->
+<div id="screen-results" class="card-box hidden">
+  <h2 id="res-title" style="color:#fde047;margin-bottom:6px">🏆 ¡JUAN GANÓ LA RONDA!</h2>
+  <p id="res-subtitle" style="font-size:.9rem;color:#bbf7d0;margin-bottom:12px">Tabla de Posiciones GP</p>
+
+  <table class="gp-table">
+    <thead><tr><th>Pos</th><th>Jugador</th><th>Ronda</th><th>Total</th></tr></thead>
+    <tbody id="gp-tbody"></tbody>
+  </table>
+
+  <div id="host-next-controls" class="hidden" style="margin-top:16px">
+    <button class="btn-primary" id="btn-next-round" onclick="hostNextRound()">▶️ Siguiente Ronda</button>
+  </div>
+  <p id="guest-next-msg" class="hidden" style="margin-top:14px;color:#bbf7d0;font-size:.9rem">Esperando al anfitrión...</p>
+</div>
+
+<script>
+const PALOS = [
+  {id:'oros', nom:'Oros', icon:'🪙', cls:'palo-oros'},
+  {id:'copas', nom:'Copas', icon:'🏆', cls:'palo-copas'},
+  {id:'espadas', nom:'Espadas', icon:'⚔️', cls:'palo-espadas'},
+  {id:'bastos', nom:'Bastos', icon:'🌿', cls:'palo-bastos'}
+];
+const NUMEROS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+
+// Sonidos Web Audio
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(f, t='sine', d=0.15, v=0.2) {
+  if (actx.state === 'suspended') actx.resume();
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = t; o.frequency.value = f;
+  g.gain.setValueAtTime(v, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(); o.stop(actx.currentTime + d);
+}
+const SFX = {
+  va: () => { beep(440,'triangle',0.12); setTimeout(()=>beep(587,'triangle',0.22),110); },
+  chancho: () => { beep(523,'sawtooth',0.15,0.3); setTimeout(()=>beep(659,'sawtooth',0.15,0.3),100); setTimeout(()=>beep(784,'sawtooth',0.3,0.3),200); },
+  click: () => beep(700,'sine',0.06,0.1),
+  win: () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,'triangle',0.4,0.25),i*140))
+};
+
+// Variables de Red
+let peer = null, isHost = false, myId = null, myName = "";
+let hostConn = null;
+let connections = {};
+let roomCode = "";
+
+// Estado Maestro (Solo vive en el Anfitrión)
+let state = {
+  phase: 'lobby',
+  totalRounds: 5,
+  currentRound: 1,
+  pace: 6,
+  timer: 6,
+  players: [],
+  chanchoTriggeredBy: null,
+  pressOrder: []
+};
+let passInterval = null;
+let mySelectedCardIdx = 0;
+
+window.onload = () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('sala')) document.getElementById('join-code').value = params.get('sala').toUpperCase();
+};
+
+function showScreen(id) {
+  ['screen-home','screen-lobby','screen-game','screen-results'].forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// CREAR SALA (ANFITRIÓN)
+function createRoom() {
+  myName = document.getElementById('player-name').value.trim() || "Anfitrión";
+  isHost = true;
+  roomCode = Math.random().toString(36).substring(2,6).toUpperCase();
+  state.totalRounds = parseInt(document.getElementById('cfg-rounds').value, 10);
+  state.pace = parseInt(document.getElementById('cfg-pace').value, 10);
+  document.getElementById('home-status').innerText = "Creando sala...";
+  peer = new Peer('chancho-wilson-' + roomCode);
+
+  peer.on('open', id => {
+    myId = id;
+    state.players = [{id: myId, name: myName, score: 0, lastDelta: 0, hand: [], selectedIdx: 0}];
+    showScreen('screen-lobby');
+    document.getElementById('lobby-code').innerText = roomCode;
+    document.getElementById('host-controls').classList.remove('hidden');
+    document.getElementById('guest-wait-msg').classList.add('hidden');
+    renderLobby();
+  });
+
+  peer.on('connection', conn => {
+    conn.on('open', () => {
+      connections[conn.peer] = conn;
+    });
+    conn.on('data', data => handleClientMsg(conn.peer, data));
+    conn.on('close', () => {
+      delete connections[conn.peer];
+      if (state.phase === 'lobby') {
+        state.players = state.players.filter(p => p.id !== conn.peer);
+        broadcastState();
+      }
+    });
+  });
+
+  peer.on('error', err => {
+    document.getElementById('home-status').innerText = "Error de red: " + err.type;
+  });
+}
+
+// UNIRSE A SALA (INVITADO)
+function joinRoom() {
+  myName = document.getElementById('player-name').value.trim() || "Jugador";
+  roomCode = document.getElementById('join-code').value.trim().toUpperCase();
+  if (roomCode.length !== 4) {
+    document.getElementById('home-status').innerText = "Ingresá un código de 4 letras.";
+    return;
+  }
+  document.getElementById('home-status').innerText = "Conectando a sala " + roomCode + "...";
+  peer = new Peer();
+
+  peer.on('open', id => {
+    myId = id;
+    hostConn = peer.connect('chancho-wilson-' + roomCode);
+    hostConn.on('open', () => {
+      hostConn.send({type: 'join', name: myName});
+      showScreen('screen-lobby');
+      document.getElementById('lobby-code').innerText = roomCode;
+    });
+    hostConn.on('data', msg => {
+      if (msg.type === 'state') applyState(msg.state);
+      if (msg.type === 'banner') triggerBanner(msg.text);
+      if (msg.type === 'sfx') SFX[msg.sound]?.();
+    });
+    hostConn.on('error', () => {
+      document.getElementById('home-status').innerText = "No se encontró la sala.";
+    });
+  });
+
+  peer.on('error', () => {
+    document.getElementById('home-status').innerText = "No se pudo conectar a la sala.";
+  });
+}
+
+function copyInvite() {
+  const url = `${window.location.origin}${window.location.pathname}?sala=${roomCode}`;
+  navigator.clipboard?.writeText(url);
+  alert("Enlace copiado:\n" + url);
+}
+
+// LÓGICA DEL ANFITRIÓN
+function handleClientMsg(senderId, msg) {
+  if (msg.type === 'join' && state.phase === 'lobby') {
+    if (!state.players.some(p => p.id === senderId)) {
+      state.players.push({id: senderId, name: msg.name, score: 0, lastDelta: 0, hand: [], selectedIdx: 0});
+      broadcastState();
+    }
+  } else if (msg.type === 'selectCard' && state.phase === 'playing') {
+    const p = state.players.find(x => x.id === senderId);
+    if (p) p.selectedIdx = msg.idx;
+  } else if (msg.type === 'chancho' && state.phase === 'playing') {
+    registerChanchoPress(senderId);
+  }
+}
+
+function hostStartMatch() {
+  if (state.players.length < 3) {
+    alert("Se necesitan al menos 3 jugadores para jugar al Chancho Va.");
+    return;
+  }
+  state.currentRound = 1;
+  state.players.forEach(p => { p.score = 0; p.lastDelta = 0; });
+  startRound();
+}
+
+function hostNextRound() {
+  state.currentRound++;
+  startRound();
+}
+
+function startRound() {
+  state.phase = 'playing';
+  state.chanchoTriggeredBy = null;
+  state.pressOrder = [];
+  state.timer = state.pace;
+  mySelectedCardIdx = 0;
+
+  document.getElementById('host-next-controls').classList.add('hidden');
+  document.getElementById('guest-next-msg').classList.add('hidden');
+  document.getElementById('confetti-canvas').classList.add('hidden');
+
+  const n = state.players.length;
+  const nums = [...NUMEROS].sort(() => Math.random() - 0.5).slice(0, n);
+  let deck = [];
+  nums.forEach(num => {
+    const palosMix = [...PALOS].sort(() => Math.random() - 0.5);
+    deck.push({num, palo: palosMix[0]});
+    deck.push({num, palo: palosMix[1]});
+  });
+
+  // Mezclar evitando que alguien arranque ya con el par servido
+  do {
+    deck.sort(() => Math.random() - 0.5);
+  } while (Array.from({length: n}, (_, i) => deck[i * 2].num === deck[i * 2 + 1].num).some(Boolean));
+
+  state.players.forEach((p, i) => {
+    p.hand = [deck[i * 2], deck[i * 2 + 1]];
+    p.selectedIdx = 0;
+  });
+
+  broadcastState();
+  startPassLoop();
+}
+
+function startPassLoop() {
+  clearInterval(passInterval);
+  passInterval = setInterval(() => {
+    if (state.phase !== 'playing' || state.chanchoTriggeredBy) return;
+    state.timer--;
+    if (state.timer <= 0) {
+      executeCardPass();
+      state.timer = state.pace;
+    }
+    broadcastState();
+  }, 1000);
+}
+
+function executeCardPass() {
+  const n = state.players.length;
+  const cardsToPass = state.players.map(p => {
+    const idx = p.selectedIdx ?? 0;
+    return p.hand.splice(idx, 1)[0];
+  });
+
+  for (let i = 0; i < n; i++) {
+    const nextIdx = (i + 1) % n;
+    state.players[nextIdx].hand.push(cardsToPass[i]);
+    state.players[nextIdx].selectedIdx = 0;
+  }
+
+  broadcastEvent('banner', '🐷 ¡CHANCHO VA!');
+  broadcastEvent('sfx', 'va');
+}
+
+function registerChanchoPress(playerId) {
+  if (state.pressOrder.includes(playerId)) return;
+  const player = state.players.find(p => p.id === playerId);
+  if (!player) return;
+
+  if (!state.chanchoTriggeredBy) {
+    if (player.hand.length < 2 || player.hand[0].num !== player.hand[1].num) return;
+    state.chanchoTriggeredBy = playerId;
+    clearInterval(passInterval);
+    broadcastEvent('sfx', 'chancho');
+    broadcastEvent('banner', `🐷 ¡${player.name.toUpperCase()} CANTÓ CHANCHO!`);
+  }
+
+  state.pressOrder.push(playerId);
+
+  if (state.pressOrder.length === state.players.length) {
+    finishRound();
+  } else {
+    broadcastState();
+  }
+}
+
+function finishRound() {
+  state.phase = 'results';
+  const n = state.players.length;
+
+  state.pressOrder.forEach((pid, rank) => {
+    const p = state.players.find(x => x.id === pid);
+    let delta = 0;
+    if (rank === 0) delta = 10;
+    else if (rank === n - 1) delta = -3;
+    else {
+      const ratio = 1 - ((rank - 1) / Math.max(1, n - 2));
+      delta = Math.max(1, Math.round(1 + ratio * 5));
+    }
+    p.lastDelta = delta;
+    p.score += delta;
+  });
+
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  const remRounds = state.totalRounds - state.currentRound;
+  const maxSwingPerRound = 13; // +10 vs -3
+  const isMathChampion = remRounds === 0 || (sorted[0].score > sorted[1].score + remRounds * maxSwingPerRound);
+
+  if (isMathChampion) {
+    state.phase = 'gameover';
+    broadcastEvent('sfx', 'win');
+  }
+
+  broadcastState();
+}
+
+function broadcastState() {
+  applyState(state);
+  Object.values(connections).forEach(c => { if (c.open) c.send({type: 'state', state}); });
+}
+
+function broadcastEvent(type, val) {
+  if (type === 'banner') triggerBanner(val);
+  if (type === 'sfx') SFX[val]?.();
+  Object.values(connections).forEach(c => {
+    if (c.open) c.send({type, [type === 'banner' ? 'text' : 'sound']: val});
+  });
+}
+
+// RENDERIZADO EN CADA CELULAR
+function applyState(st) {
+  state = st;
+  const meIdx = state.players.findIndex(p => p.id === myId);
+  if (meIdx === -1) return;
+  const me = state.players[meIdx];
+
+  if (state.phase === 'lobby') {
+    showScreen('screen-lobby');
+    renderLobby();
+  } else if (state.phase === 'playing') {
+    showScreen('screen-game');
+    mySelectedCardIdx = me.selectedIdx ?? 0;
+
+    const nextP = state.players[(meIdx + 1) % state.players.length];
+    document.getElementById('game-round').innerText = `${state.currentRound}/${state.totalRounds}`;
+    document.getElementById('game-my-name').innerText = me.name;
+    document.getElementById('game-my-pts').innerText = me.score;
+    document.getElementById('next-player-name').innerText = nextP.name;
+    document.getElementById('pass-timer').innerText = state.chanchoTriggeredBy ? "🚨 ¡TOCA YA!" : `⏱️ ${state.timer}s`;
+
+    const handDiv = document.getElementById('my-hand');
+    handDiv.innerHTML = '';
+    me.hand.forEach((c, idx) => {
+      const div = document.createElement('div');
+      div.className = `spanish-card ${c.palo.cls}` + (mySelectedCardIdx === idx ? ' selected' : '');
+      div.innerHTML = `
+        <div class="card-corner"><span>${c.num}</span><span style="font-size:.9rem">${c.palo.icon}</span></div>
+        <div class="card-center">${c.palo.icon}</div>
+        <div class="card-corner bottom"><span>${c.num}</span><span style="font-size:.9rem">${c.palo.icon}</span></div>
+      `;
+      div.onclick = () => {
+        if (state.chanchoTriggeredBy) return;
+        SFX.click();
+        mySelectedCardIdx = idx;
+        me.selectedIdx = idx;
+        if (!isHost) hostConn?.send({type: 'selectCard', idx});
+        applyState(state);
+      };
+      handDiv.appendChild(div);
+    });
+
+    const btn = document.getElementById('chancho-btn');
+    const hasPair = me.hand.length === 2 && me.hand[0].num === me.hand[1].num;
+    const alreadyPressed = state.pressOrder.includes(myId);
+
+    if (alreadyPressed) {
+      const pos = state.pressOrder.indexOf(myId) + 1;
+      btn.className = 'btn-chancho-done';
+      btn.innerText = `✅ Llegaste ${pos}° (Esperando...)`;
+      btn.disabled = true;
+    } else if (state.chanchoTriggeredBy) {
+      btn.className = 'btn-chancho-panic';
+      btn.innerText = '✋ ¡NO SOY EL ÚLTIMO!';
+      btn.disabled = false;
+    } else if (hasPair) {
+      btn.className = 'btn-chancho-ready';
+      btn.innerText = '🐷 ¡CHANCHO! (TENGO PAR)';
+      btn.disabled = false;
+    } else {
+      btn.className = 'btn-chancho-idle';
+      btn.innerText = 'Buscando par...';
+      btn.disabled = true;
+    }
+  } else if (state.phase === 'results' || state.phase === 'gameover') {
+    showScreen('screen-results');
+    const winnerRound = state.players.find(p => p.id === state.chanchoTriggeredBy);
+    const sorted = [...state.players].sort((a, b) => b.score - a.score);
+
+    if (state.phase === 'gameover') {
+      document.getElementById('res-title').innerText = `🏆 ¡${sorted[0].name.toUpperCase()} CAMPEÓN GENERAL!`;
+      document.getElementById('res-subtitle').innerText = state.currentRound < state.totalRounds
+        ? `Victoria matemática anticipada (Ronda ${state.currentRound}/${state.totalRounds})`
+        : `Resultado final tras ${state.totalRounds} rondas`;
+      launchConfetti();
+    } else {
+      document.getElementById('res-title').innerText = `🐷 ¡${winnerRound?.name.toUpperCase()} GANÓ LA RONDA!`;
+      document.getElementById('res-subtitle').innerText = `Tabla GP — Ronda ${state.currentRound} de ${state.totalRounds}`;
+    }
+
+    const tbody = document.getElementById('gp-tbody');
+    tbody.innerHTML = sorted.map((p, i) => `
+      <tr>
+        <td>${i + 1}°</td>
+        <td>${p.name} ${p.id === myId ? '(Vos)' : ''}</td>
+        <td><span class="pts-badge ${p.lastDelta < 0 ? 'pts-neg' : ''}">${p.lastDelta > 0 ? '+' : ''}${p.lastDelta}</span></td>
+        <td><strong>${p.score} pts</strong></td>
+      </tr>
+    `).join('');
+
+    if (isHost) {
+      document.getElementById('host-next-controls').classList.remove('hidden');
+      const btnNext = document.getElementById('btn-next-round');
+      if (state.phase === 'gameover') {
+        btnNext.innerText = "🔄 Jugar Nueva Partida";
+        btnNext.onclick = hostStartMatch;
+      } else {
+        btnNext.innerText = `▶️ Iniciar Ronda ${state.currentRound + 1}`;
+        btnNext.onclick = hostNextRound;
+      }
+    } else {
+      document.getElementById('guest-next-msg').classList.remove('hidden');
+    }
+  }
+}
+
+function renderLobby() {
+  const ul = document.getElementById('lobby-players');
+  ul.innerHTML = state.players.map((p, i) => `
+    <li>
+      <span>#${i + 1} ${p.name} ${p.id === myId ? '(Vos)' : ''}</span>
+      <span style="color:#86efac">${i === 0 ? '👑 Anfitrión' : 'Listo'}</span>
+    </li>
+  `).join('');
+  if (isHost) {
+    document.getElementById('btn-start-game').disabled = state.players.length < 3;
+  }
+}
+
+function pressChancho() {
+  if (isHost) registerChanchoPress(myId);
+  else hostConn?.send({type: 'chancho'});
+}
+
+function triggerBanner(txt) {
+  const b = document.getElementById('chancho-va-banner');
+  b.innerText = txt;
+  b.classList.remove('hidden');
+  setTimeout(() => b.classList.add('hidden'), 1800);
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.classList.remove('hidden');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({length: 130}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    r: Math.random() * 7 + 4,
+    c: ['#fde047','#22c55e','#38bdf8','#f87171','#c084fc'][Math.floor(Math.random() * 5)],
+    v: Math.random() * 3 + 2,
+    a: Math.random() * 6.28
+  }));
+  function frame() {
+    if (state.phase !== 'gameover') { canvas.classList.add('hidden'); return; }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.y += p.v;
+      p.x += Math.sin(p.a += 0.04);
+      if (p.y > canvas.height) p.y = -10;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.r, p.r * 1.5);
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+</script>
+</body>
+</html>
