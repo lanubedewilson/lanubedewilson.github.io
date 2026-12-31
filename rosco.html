@@ -22,7 +22,7 @@ h1{color:#ffd700;margin-bottom:12px}
 #mon{padding:1vh;--s:min(92vw,68vh)}
 #mon-name{font-size:clamp(2.5rem,9vh,7rem);font-weight:900;text-transform:uppercase;line-height:1.1}
 #mon-team{font-size:3vh;font-weight:700}
-.t0{color:#60a5fa}.t1{color:#fb923c}
+.t0{color:#60a5fa}.t1{color:#fb923c}.t2{color:#4ade80}
 #rosco{position:relative;width:var(--s);height:var(--s);margin:1vh auto}
 .letra{position:absolute;width:9%;height:9%;transform:translate(-50%,-50%);border-radius:50%;background:#1e40af;border:2px solid #93c5fd;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--s)*.043)}
 .letra.activa{background:#f59e0b;border-color:#fff;color:#000;transform:translate(-50%,-50%) scale(1.3)}
@@ -33,7 +33,7 @@ h1{color:#ffd700;margin-bottom:12px}
 #hits{font-size:calc(var(--s)*.055)}
 #banner{position:fixed;top:12px;left:5%;right:5%;background:#f59e0b;color:#000;border-radius:30px;padding:12px;font-weight:900;font-size:1.3rem;z-index:10}
 #winner{position:fixed;inset:0;background:#020617ee;display:flex;flex-direction:column;justify-content:center;gap:16px;z-index:5;font-size:1.6rem;padding:20px}
-#btn-pass{width:100%;height:55vh;font-size:2.5rem;background:#eab308;color:#000;border-radius:24px}
+#btn-pass{width:100%;height:32vh;font-size:2.5rem;background:#eab308;color:#000;border-radius:24px}
 .answer{background:#022c22;border:2px solid #10b981;border-radius:10px;padding:12px;margin:10px 0;font-size:1.6rem;font-weight:800}
 </style>
 </head>
@@ -44,14 +44,12 @@ h1{color:#ffd700;margin-bottom:12px}
   <h1>EL ROSCO FAMILIAR</h1>
   <div class="stack">
     <button onclick="initMonitor()">📺 Monitor (crea la sala)</button>
-    <label>Código de sala (para jugador o moderador)</label>
+    <label>Código de sala (está en el monitor)</label>
     <input id="code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;text-align:center">
-    <button onclick="join('mod')">📋 Moderador</button>
-    <div class="row">
-      <button onclick="join('player',0)">🔵 Jugador Azul</button>
-      <button onclick="join('player',1)">🟠 Jugador Naranja</button>
-    </div>
-    <button onclick="join('player',-1)">✋ Un solo pulsador compartido</button>
+    <label>Tu nombre (solo jugadores)</label>
+    <input id="myname" maxlength="14" placeholder="Escribe tu nombre">
+    <button onclick="join('player')" style="background:#eab308;color:#000">✋ Entrar como jugador</button>
+    <button onclick="join('mod')">📋 Entrar como moderador</button>
     <p id="status"></p>
   </div>
 </div>
@@ -66,18 +64,19 @@ h1{color:#ffd700;margin-bottom:12px}
 
 <div id="player" class="panel hidden">
   <h1 id="p-name">Esperando la partida</h1>
-  <p id="p-info" style="margin-bottom:12px"></p>
+  <p id="p-info"></p>
+  <div class="card" style="margin:12px 0;min-height:22vh">
+    <p id="p-letter" style="color:#fbbf24;font-weight:800"></p>
+    <p id="p-question" style="font-size:1.5rem"></p>
+  </div>
   <button id="btn-pass" onclick="send('pasapalabra')" disabled>PASAPALABRA</button>
 </div>
 
 <div id="mod" class="panel hidden">
   <div class="card" id="config">
     <h1 id="cfg-title">Nueva sala</h1>
-    <div id="cfg-teams">
-      <label>Participantes del equipo Azul (separados por coma)</label><input id="p0" placeholder="Ana, Luis, Abuela">
-      <label>Participantes del equipo Naranja</label><input id="p1" placeholder="Marta, Juan">
-      <label>Segundos por equipo</label><input id="time" type="number" value="180" min="10">
-    </div>
+    <p id="m-players"></p>
+    <label>Segundos por jugador</label><input id="time" type="number" value="180" min="10">
     <label>Temática</label><select id="theme"></select>
     <div class="stack">
       <button id="btn-new" onclick="newGame()">Preparar partida</button>
@@ -414,8 +413,8 @@ const show = (id, on=true) => $(id).classList.toggle('hidden', !on);
 $('theme').innerHTML = Object.entries(THEMES).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
 
 let peer, conn, role, myTeam, view = null;            // clientes
-let G = null, clients = [], tick = null, pause = null; // monitor
-let gameId = 0, wins = [0,0];
+let G = null, clients = [], seats = [], tick = null, pause = null; // monitor
+let gameId = 0, wins = {};
 let audio;
 function beep(freq, dur=0.2) {
   if(!audio) return;
@@ -439,13 +438,23 @@ function initMonitor() {
   peer.on('error', e => banner('Error de conexión: ' + e.type + '. Recarga la página.'));
   peer.on('connection', c => {
     c.on('data', m => {
-      if(m.cmd === 'hello') {
-        c.role = m.role; clients = clients.filter(x => x.open && x !== c); clients.push(c);
-        banner(m.role === 'mod' ? '📋 Moderador conectado' : '✋ Jugador conectado');
-        sync();
-      } else command(m, c.role);
+      if(m.cmd !== 'hello') return command(m, c);
+      c.role = m.role;
+      if(m.role === 'player') {
+        const name = String(m.val.name).trim().slice(0,14);
+        let seat = seats.find(x => x.name.toLowerCase() === name.toLowerCase());
+        if(seat && seat.id !== m.val.id && seat.conn.open) return c.send({error:'Ese nombre ya está en uso.'});
+        // Lugar libre: se descartan los que se fueron y no están en la partida
+        if(!seat && seats.length >= 3) seats = seats.filter(x => x.conn.open || (G && G.players.some(t => t.name === x.name)));
+        if(!seat && seats.length >= 3) return c.send({error:'La sala está completa (3 jugadores).'});
+        if(!seat) seats.push(seat = {name});
+        seat.id = m.val.id; seat.conn = c; c.name = seat.name;
+      }
+      clients = clients.filter(x => x.open && x !== c); clients.push(c);
+      banner(m.role === 'mod' ? '📋 Moderador conectado' : `✋ ${c.name} se sumó`);
+      sync();
     });
-    c.on('close', () => clients = clients.filter(x => x !== c));
+    c.on('close', () => { clients = clients.filter(x => x !== c); sync(); });
   });
 }
 function buildRosco() {
@@ -457,35 +466,35 @@ function buildRosco() {
   }
 }
 
-const team = () => G.teams[G.active];
+const team = () => G.players[G.active];
 const question = () => team().rosco[team().idx];
 const count = (t, s) => t.rosco.filter(x => x.status === s).length;
 const canPlay = t => t.time > 0 && count(t, 'pendiente') > 0;
-const playerName = t => t.players[t.turn % t.players.length];
 
 function startGame(cfg) {
+  seats = seats.filter(x => x.conn.open);
+  if(!seats.length) return banner('Falta que entre al menos un jugador');
   stopClock(); gameId++;
-  const names = (s, def) => { const a = s.split(',').map(x => x.trim()).filter(Boolean); return a.length ? a : [def]; };
   const themes = Object.keys(DB);
-  // En la mezcla, cada letra usa una temática distinta para cada equipo
+  // En la mezcla, cada letra usa una temática distinta para cada jugador
   const picks = Array.from({length:25}, () => [...themes].sort(() => Math.random() - 0.5));
-  const make = (i, name, list) => ({
-    name, players: names(list, name), turn: 0, idx: 0, time: parseInt(cfg.time) || 180,
-    jokers: {}, rosco: picks.map((p, n) => ({...DB[cfg.theme === 'mix' ? p[i] : cfg.theme][n], status:'pendiente'}))
-  });
-  G = { theme: cfg.theme, active: 0, started: false, winner: null, bote: false,
-        teams: [make(0, 'Equipo Azul', cfg.p0), make(1, 'Equipo Naranja', cfg.p1)] };
+  const players = seats.map((seat, i) => ({
+    name: seat.name, idx: 0, time: parseInt(cfg.time) || 180, jokers: {},
+    rosco: picks.map((p, n) => ({...DB[cfg.theme === 'mix' ? p[i] : cfg.theme][n], status:'pendiente'}))
+  }));
+  G = { active: 0, started: false, winner: null, bote: false, players };
 }
 
 const turnId = () => `${gameId}-${G.active}-${team().idx}`;
 
-function command(m, from) {
-  // El jugador solo puede pasar palabra; el resto lo hace el moderador
-  if(from !== (m.cmd === 'pasapalabra' ? 'player' : 'mod')) return;
+function command(m, c) {
+  // El jugador solo puede pasar palabra (y en su turno); el resto lo hace el moderador
+  if(c.role !== (m.cmd === 'pasapalabra' ? 'player' : 'mod')) return;
+  if(m.cmd === 'pasapalabra' && (!G || c.name !== team().name)) return;
   if(m.cmd === 'new') { startGame(m.val); return sync(); }
   if(!G) return;
   if(m.cmd === 'bote') {
-    if(G.winner === null || G.winner < 0 || G.bote || !canPlay(G.teams[G.winner])) return;
+    if(G.winner === null || G.winner < 0 || G.bote || !canPlay(G.players[G.winner])) return;
     G.bote = true; G.active = G.winner; G.started = false;
     if(question().status !== 'pendiente') advance();
     return sync();
@@ -526,11 +535,15 @@ function advance() {
     if(t.rosco[t.idx].status === 'pendiente') break;
   }
 }
-// El reloj sigue corriendo: pasa directamente al equipo siguiente
+// El reloj sigue corriendo: pasa directamente al siguiente jugador
 function nextTurn() {
-  if(G.bote) { if(!canPlay(team())) stopClock(); return; }
-  team().turn++;
-  if(canPlay(G.teams[1 - G.active])) G.active = 1 - G.active;
+  if(!G.bote) {
+    const n = G.players.length;
+    for(let k = 1; k < n; k++) {
+      const j = (G.active + k) % n;
+      if(canPlay(G.players[j])) { G.active = j; break; }
+    }
+  }
   if(!canPlay(team())) stopClock();
 }
 function runClock() {
@@ -550,92 +563,126 @@ function stopClock() { clearInterval(tick); clearTimeout(pause); pause = null; }
 
 function checkWinner() {
   if(G.bote) return false;
-  const [a, b] = G.teams;
-  const ok = [count(a,'correcta'), count(b,'correcta')];
-  const left = [a, b].map(t => t.time > 0 ? count(t,'pendiente') : 0);
-  let w = null, why = `${ok[0]} a ${ok[1]} aciertos`;
-  if(ok[0] > ok[1] + left[1]) w = 0;
-  else if(ok[1] > ok[0] + left[0]) w = 1;
-  else if(!left[0] && !left[1]) {
-    const d = count(a,'incorrecta') - count(b,'incorrecta');
-    w = d === 0 ? -1 : (d < 0 ? 0 : 1);
-    why = d === 0 ? `Empate perfecto: ${ok[0]} aciertos` : `Empate en ${ok[0]}: gana por menos errores`;
+  const P = G.players, ok = P.map(t => count(t,'correcta'));
+  const left = P.map(t => t.time > 0 ? count(t,'pendiente') : 0);
+  // Gana quien ya no puede ser alcanzado por ningún rival
+  let w = P.length > 1 ? P.findIndex((_, i) => P.every((_, j) => i === j || ok[i] > ok[j] + left[j])) : -1;
+  if(w < 0) {
+    if(left.some(x => x > 0)) return false;
+    const score = i => ok[i]*100 - count(P[i],'incorrecta');
+    const best = Math.max(...P.map((_, i) => score(i)));
+    const tied = P.map((_, i) => i).filter(i => score(i) === best);
+    w = tied.length === 1 ? tied[0] : -1;
   }
-  if(w === null) return false;
-  stopClock(); G.winner = w; G.why = why;
-  if(w >= 0) wins[w]++;
+  stopClock(); G.winner = w;
+  G.why = P.map((t, i) => `${t.name}: ${ok[i]}`).join(' · ');
+  if(w >= 0) wins[P[w].name] = (wins[P[w].name] || 0) + 1;
   [523,659,784,1046].forEach((f,i) => setTimeout(() => beep(f, 0.4), i*140));
   return true;
 }
 
 function renderMonitor() {
-  if(!G) return;
-  const t = team(), i = G.active;
-  $('mon-name').innerText = playerName(t); $('mon-name').className = 't'+i;
-  $('mon-team').innerText = `${t.name} · Rondas ganadas: ${wins[i]}`;
+  if(!G) {
+    $('mon-name').innerText = seats.map(x => x.name).join(' · ') || 'Esperando';
+    $('mon-team').innerText = seats.length ? `${seats.length} de 3 jugadores` : 'jugadores';
+    return;
+  }
+  const t = team();
+  $('mon-name').innerText = t.name; $('mon-name').className = 't' + G.active;
+  $('mon-team').innerText = `Rondas ganadas: ${wins[t.name] || 0}`;
   $('clock').innerText = t.time; $('clock').className = t.time <= 10 ? 'low' : '';
   $('hits').innerText = `${count(t,'correcta')} aciertos`;
   t.rosco.forEach((q, n) => $('l'+n).className = 'letra ' + (q.status !== 'pendiente' ? q.status : n === t.idx ? 'activa' : ''));
   const over = G.winner !== null && !G.bote;
   show('winner', over);
   if(over) {
-    $('win-title').innerText = G.winner < 0 ? '¡Empate!' : `🏆 ¡Ganó ${G.teams[G.winner].name}!`;
+    $('win-title').innerText = G.winner < 0 ? '¡Empate!' : `🏆 ¡Ganó ${G.players[G.winner].name}!`;
     $('win-sub').innerText = G.why;
   }
 }
 
-// Solo el moderador recibe preguntas y respuestas
+// La respuesta solo va al moderador; la pregunta, además, al jugador en turno
 function sync() {
   renderMonitor();
-  if(!G) return;
-  const t = team(), q = question();
-  const base = { active: G.active, team: t.name, player: playerName(t), time: t.time, turn: turnId(),
-    started: G.started, paused: !!pause, winner: G.winner, bote: G.bote,
-    canBote: G.winner !== null && G.winner >= 0 && !G.bote && canPlay(G.teams[G.winner]) };
-  clients.filter(c => c.open).forEach(c => c.send(c.role === 'mod' ? {...base, q, jokers: t.jokers} : base));
+  const names = seats.filter(x => x.conn.open).map(x => x.name);
+  let base = { game: false, winner: null, names };
+  let q, t;
+  if(G) {
+    t = team(); q = question();
+    base = { game: true, names, player: t.name, time: t.time, turn: turnId(), started: G.started, paused: !!pause,
+      winner: G.winner, bote: G.bote,
+      canBote: G.winner !== null && G.winner >= 0 && !G.bote && canPlay(G.players[G.winner]) };
+  }
+  clients.filter(c => c.open).forEach(c => {
+    let extra = {};
+    if(c.role === 'mod') extra = G ? {q, jokers: t.jokers} : {};
+    else {
+      extra.me = c.name;
+      extra.playing = !!G && G.players.some(x => x.name === c.name);
+      if(G && G.started && (G.winner === null || G.bote) && c.name === t.name && canPlay(t)) extra.q = {t: q.t, l: q.l, d: q.d};
+    }
+    c.send({...base, ...extra});
+  });
 }
 
 /* ---------- JUGADOR Y MODERADOR ---------- */
-function join(r, t) {
-  const code = $('code').value.trim().toUpperCase();
+function deviceId() {
+  const fresh = Math.random().toString(36).slice(2);
+  try { const id = sessionStorage.getItem('rosco-id') || fresh; sessionStorage.setItem('rosco-id', id); return id; }
+  catch(e) { return deviceId.id || (deviceId.id = fresh); }
+}
+function join(r) {
+  const code = $('code').value.trim().toUpperCase(), name = $('myname').value.trim();
   if(code.length !== 4) return $('status').innerText = 'Escribe el código de 4 caracteres del monitor.';
-  role = r; myTeam = t;
+  if(r === 'player' && !name) return $('status').innerText = 'Escribe tu nombre.';
+  role = r;
   $('status').innerText = 'Conectando...';
   if(peer) peer.destroy();
   peer = new Peer();
   peer.on('error', e => $('status').innerText = e.type === 'peer-unavailable' ? 'No existe esa sala.' : 'Error: ' + e.type);
   peer.on('open', () => {
     conn = peer.connect('rosco-familiar-' + code);
-    conn.on('data', s => { view = s; role === 'mod' ? renderMod() : renderPlayer(); });
-    conn.on('open', () => { conn.send({cmd:'hello', role}); show('setup', false); show(role); });
-    conn.on('close', () => alert('Se perdió la conexión. Recarga la página y vuelve a entrar.'));
+    let rejected = false;
+    conn.on('data', s => {
+      if(s.error) { rejected = true; show(role, false); show('setup'); return $('status').innerText = s.error; }
+      view = s; show('setup', false); show(role);
+      role === 'mod' ? renderMod() : renderPlayer();
+    });
+    conn.on('open', () => conn.send({cmd:'hello', role, val:{name, id: deviceId()}}));
+    conn.on('close', () => { if(!rejected) alert('Se perdió la conexión. Recarga la página y vuelve a entrar.'); });
   });
 }
 function send(cmd, val=null) {
   if(conn && conn.open) conn.send({cmd, val, turn: view && view.turn});
 }
 function newGame() {
-  if(view && view.winner === null && !confirm('Se pierde la partida actual. ¿Continuar?')) return;
-  send('new', {theme: $('theme').value, time: $('time').value, p0: $('p0').value, p1: $('p1').value});
+  if(view && view.game && view.winner === null && !confirm('Se pierde la partida actual. ¿Continuar?')) return;
+  if(!view.names.length) return alert('Todavía no entró ningún jugador.');
+  send('new', {theme: $('theme').value, time: $('time').value});
   show('config', false);
 }
 function renderPlayer() {
-  const s = view, mine = myTeam < 0 || myTeam === s.active;
-  const over = s.winner !== null && !s.bote;
-  $('p-name').innerText = over ? 'Fin de la ronda' : s.player;
-  $('p-info').innerText = over ? '' : `${s.team} · ${s.time} s` + (mine ? '' : ' · Espera tu turno');
-  $('btn-pass').disabled = over || !mine || !s.started || s.paused || s.time === 0;
+  const s = view, over = s.game && s.winner !== null && !s.bote;
+  const playing = s.game && s.playing && !over, mine = playing && s.player === s.me;
+  $('p-name').innerText = s.me;
+  $('p-info').innerText = over ? 'Fin de la ronda' : !playing ? 'Esperando que el moderador prepare la partida'
+    : mine ? `¡Tu turno! · ${s.time} s` : `Juega ${s.player}. Espera tu turno`;
+  $('p-letter').innerText = s.q ? `${s.q.t} (${s.q.l})` : '';
+  $('p-question').innerText = s.q ? s.q.d : mine ? 'La pregunta aparece al iniciar el tiempo' : '';
+  $('btn-pass').disabled = !mine || !s.q || s.paused;
 }
 function renderMod() {
-  const s = view, over = s.winner !== null && !s.bote;
-  show('game', !over);
+  const s = view, over = s.game && s.winner !== null && !s.bote;
+  $('m-players').innerText = 'Jugadores en sala: ' + (s.names.join(', ') || 'ninguno todavía');
+  show('game', s.game && !over);
   if(over) show('config');
   else if(renderMod.wasOver) show('config', false);
   renderMod.wasOver = over;
   $('cfg-title').innerText = over ? (s.winner < 0 ? 'Empate. Continuar sala' : 'Hay ganador. Continuar sala') : 'Configuración';
   $('btn-new').innerText = over ? 'Continuar en esta sala' : 'Preparar partida';
-  show('btn-bote', s.canBote);
-  $('m-turn').innerText = `${s.player} (${s.team})`;
+  show('btn-bote', !!s.canBote);
+  if(!s.game) return;
+  $('m-turn').innerText = s.player;
   $('m-clock').innerText = `${s.time} s`;
   $('m-letter').innerText = `${s.q.t} (${s.q.l})`;
   $('m-question').innerText = s.q.d;
