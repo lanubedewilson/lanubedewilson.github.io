@@ -41,7 +41,7 @@ h1{color:#ffd700;margin-bottom:12px}
 <div id="banner" class="hidden"></div>
 
 <div id="setup" class="panel">
-  <h1>EL ROSCO FAMILIAR 2</h1>
+  <h1>EL ROSCO FAMILIAR 3</h1>
   <div class="stack">
     <button onclick="initMonitor()">📺 Monitor (crea la sala)</button>
     <label>Código de sala (está en el monitor)</label>
@@ -408,7 +408,90 @@ DB.comida = [
 ];
 
 // Listas extra: una distinta para cada equipo (1ª lista = DB, 2ª y 3ª = MAS)
-const MAS = {general: [
+const MAS = {mix: [
+[
+{l:"A",t:"Empieza con A",d:"Se apoya la cabeza en ella para dormir.",r:"ALMOHADA"},
+{l:"B",t:"Empieza con B",d:"Saliente con baranda en un piso alto.",r:"BALCÓN"},
+{l:"C",t:"Empieza con C",d:"Cubierto que se usa para tomar la sopa.",r:"CUCHARA"},
+{l:"D",t:"Empieza con D",d:"Protege el dedo al coser.",r:"DEDAL"},
+{l:"E",t:"Empieza con E",d:"Utensilio que se usa para barrer.",r:"ESCOBA"},
+{l:"F",t:"Empieza con F",d:"Negocio donde se compran los remedios.",r:"FARMACIA"},
+{l:"G",t:"Empieza con G",d:"Instrumento de seis cuerdas típico de las peñas.",r:"GUITARRA"},
+{l:"H",t:"Empieza con H",d:"Electrodoméstico que conserva los alimentos fríos.",r:"HELADERA"},
+{l:"I",t:"Empieza con I",d:"Máquina que permitió producir libros en serie.",r:"IMPRENTA"},
+{l:"J",t:"Empieza con J",d:"Persona que cuida las plantas de un parque.",r:"JARDINERO"},
+{l:"L",t:"Empieza con L",d:"Aparato portátil a pilas que sirve para alumbrar.",r:"LINTERNA"},
+{l:"M",t:"Empieza con M",d:"Insecto que antes fue oruga.",r:"MARIPOSA"},
+{l:"N",t:"Empieza con N",d:"Construcción donde las aves ponen sus huevos.",r:"NIDO"},
+{l:"Ñ",t:"Contiene la Ñ",d:"Trozo de tela para sonarse la nariz.",r:"PAÑUELO"},
+{l:"O",t:"Empieza con O",d:"Animal del que se obtiene la lana.",r:"OVEJA"},
+{l:"P",t:"Empieza con P",d:"Objeto que se abre para no mojarse con la lluvia.",r:"PARAGUAS"},
+{l:"Q",t:"Empieza con Q",d:"Pequeño local donde se venden golosinas.",r:"QUIOSCO"},
+{l:"R",t:"Empieza con R",d:"Objeto que marca la hora.",r:"RELOJ"},
+{l:"S",t:"Empieza con S",d:"Señal de tres luces que ordena el tránsito.",r:"SEMÁFORO"},
+{l:"T",t:"Empieza con T",d:"Instrumento que se toca golpeando un parche.",r:"TAMBOR"},
+{l:"U",t:"Empieza con U",d:"Parte inferior de la entrada de una puerta.",r:"UMBRAL"},
+{l:"V",t:"Empieza con V",d:"Aparato con aspas que da aire.",r:"VENTILADOR"},
+{l:"X",t:"Contiene la X",d:"Aparato rojo para apagar un principio de incendio.",r:"EXTINTOR"},
+{l:"Y",t:"Empieza con Y",d:"Embarcación de lujo para paseo.",r:"YATE"},
+{l:"Z",t:"Empieza con Z",d:"Persona que arregla el calzado.",r:"ZAPATERO"}
+],
+[
+{l:"A",t:"Empieza con A",d:"Pieza pesada que sujeta un barco al fondo.",r:"ANCLA"},
+{l:"B",t:"Empieza con B",d:"Persona que apaga incendios.",r:"BOMBERO"},
+{l:"C",t:"Empieza con C",d:"Sirve para consultar días y meses.",r:"CALENDARIO"},
+{l:"D",t:"Empieza con D",d:"Profesional que cuida los dientes.",r:"DENTISTA"},
+{l:"E",t:"Empieza con E",d:"Animal terrestre más grande que existe.",r:"ELEFANTE"},
+{l:"F",t:"Empieza con F",d:"Torre con luz que orienta a los barcos.",r:"FARO"},
+{l:"G",t:"Empieza con G",d:"Objeto de goma que se infla en las fiestas.",r:"GLOBO"},
+{l:"H",t:"Empieza con H",d:"Insecto pequeño que vive en colonias y carga hojas.",r:"HORMIGA"},
+{l:"I",t:"Empieza con I",d:"Tarjeta con la que se convida a una fiesta.",r:"INVITACIÓN"},
+{l:"J",t:"Empieza con J",d:"Recipiente con asa para servir agua.",r:"JARRA"},
+{l:"L",t:"Empieza con L",d:"Lente que permite ver más grande.",r:"LUPA"},
+{l:"M",t:"Empieza con M",d:"Bolso que se lleva en la espalda.",r:"MOCHILA"},
+{l:"N",t:"Empieza con N",d:"Masa de gotitas de agua suspendida en el cielo.",r:"NUBE"},
+{l:"Ñ",t:"Contiene la Ñ",d:"Articulación que une la mano con el antebrazo.",r:"MUÑECA"},
+{l:"O",t:"Empieza con O",d:"Estación en la que caen las hojas.",r:"OTOÑO"},
+{l:"P",t:"Empieza con P",d:"Persona que hace el pan.",r:"PANADERO"},
+{l:"Q",t:"Empieza con Q",d:"Espacio techado donde se hacen reuniones y parrilladas.",r:"QUINCHO"},
+{l:"R",t:"Empieza con R",d:"Anfibio saltarín que croa.",r:"RANA"},
+{l:"S",t:"Empieza con S",d:"Tela que cubre el colchón.",r:"SÁBANA"},
+{l:"T",t:"Empieza con T",d:"Herramienta de dos hojas para cortar papel.",r:"TIJERA"},
+{l:"U",t:"Empieza con U",d:"Caballo fantástico con un cuerno.",r:"UNICORNIO"},
+{l:"V",t:"Empieza con V",d:"Barco impulsado por el viento.",r:"VELERO"},
+{l:"X",t:"Contiene la X",d:"Paseo o viaje corto que suele hacer una escuela.",r:"EXCURSIÓN"},
+{l:"Y",t:"Empieza con Y",d:"Parte amarilla del huevo.",r:"YEMA"},
+{l:"Z",t:"Empieza con Z",d:"Lugar donde se exhiben animales.",r:"ZOOLÓGICO"}
+],
+[
+{l:"A",t:"Empieza con A",d:"Banda de siete colores que aparece tras la lluvia.",r:"ARCOÍRIS"},
+{l:"B",t:"Empieza con B",d:"Prenda que abriga el cuello.",r:"BUFANDA"},
+{l:"C",t:"Empieza con C",d:"Persona que fabrica muebles de madera.",r:"CARPINTERO"},
+{l:"D",t:"Empieza con D",d:"Juego de fichas rectangulares con puntos.",r:"DOMINÓ"},
+{l:"E",t:"Empieza con E",d:"Serie de peldaños para subir y bajar.",r:"ESCALERA"},
+{l:"F",t:"Empieza con F",d:"Fruta roja con semillas por fuera.",r:"FRUTILLA"},
+{l:"G",t:"Empieza con G",d:"Ave que canta al amanecer.",r:"GALLO"},
+{l:"H",t:"Empieza con H",d:"Juego de plaza que va y viene.",r:"HAMACA"},
+{l:"I",t:"Empieza con I",d:"Territorio chileno famoso por sus moáis.",r:"ISLA DE PASCUA"},
+{l:"J",t:"Empieza con J",d:"Persona que dicta sentencias.",r:"JUEZ"},
+{l:"L",t:"Empieza con L",d:"Se usa para escribir con tinta.",r:"LAPICERA"},
+{l:"M",t:"Empieza con M",d:"Herramienta para clavar clavos.",r:"MARTILLO"},
+{l:"N",t:"Empieza con N",d:"Mes anterior a diciembre.",r:"NOVIEMBRE"},
+{l:"Ñ",t:"Contiene la Ñ",d:"Festejo anual del día en que nacimos.",r:"CUMPLEAÑOS"},
+{l:"O",t:"Empieza con O",d:"Conjunto numeroso de músicos con un director.",r:"ORQUESTA"},
+{l:"P",t:"Empieza con P",d:"Artista de circo con nariz roja.",r:"PAYASO"},
+{l:"Q",t:"Empieza con Q",d:"Cinco hermanos nacidos en un mismo parto.",r:"QUINTILLIZOS"},
+{l:"R",t:"Empieza con R",d:"Prenda de manga corta para la parte de arriba.",r:"REMERA"},
+{l:"S",t:"Empieza con S",d:"Fruta grande, verde por fuera y roja por dentro.",r:"SANDÍA"},
+{l:"T",t:"Empieza con T",d:"Instrumento para observar los astros.",r:"TELESCOPIO"},
+{l:"U",t:"Empieza con U",d:"Ropa igual que usan los miembros de un colegio o equipo.",r:"UNIFORME"},
+{l:"V",t:"Empieza con V",d:"Se usa para llevar la ropa en un viaje.",r:"VALIJA"},
+{l:"X",t:"Contiene la X",d:"Aparato que calcula cuánto cuesta un viaje en taxi.",r:"TAXÍMETRO"},
+{l:"Y",t:"Empieza con Y",d:"Hembra del caballo.",r:"YEGUA"},
+{l:"Z",t:"Empieza con Z",d:"Pájaro de canto melodioso, apodo de Gardel.",r:"ZORZAL"}
+]
+],
+general: [
 [
 {l:"A",t:"Empieza con A",d:"País de Oceanía donde viven los canguros.",r:"AUSTRALIA"},
 {l:"B",t:"Empieza con B",d:"Capital de Colombia.",r:"BOGOTÁ"},
@@ -537,7 +620,7 @@ function startGame(cfg) {
   // Cada equipo recibe su propio rosco. Si la temática tiene una lista para él, la usa;
   // si no (o en la mezcla), recibe en cada letra otra temática para no repetir preguntas
   const picks = Array.from({length:25}, () => themes.filter(t => t !== cfg.theme).sort(() => Math.random() - 0.5));
-  const listas = cfg.theme === 'mix' ? [] : [DB[cfg.theme], ...(MAS[cfg.theme] || [])];
+  const listas = cfg.theme === 'mix' ? MAS.mix : [DB[cfg.theme], ...(MAS[cfg.theme] || [])];
   const players = seats.map((seat, i) => ({
     name: seat.name, idx: 0, time: parseInt(cfg.time) || 180, jokers: {},
     rosco: picks.map((p, n) => ({...(listas[i] ? listas[i][n] : DB[p[i]][n]), status:'pendiente'}))
