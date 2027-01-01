@@ -41,7 +41,7 @@ h1{color:#ffd700;margin-bottom:12px}
 <div id="banner" class="hidden"></div>
 
 <div id="setup" class="panel">
-  <h1>EL ROSCO FAMILIAR</h1>
+  <h1>EL ROSCO FAMILIAR 2</h1>
   <div class="stack">
     <button onclick="initMonitor()">📺 Monitor (crea la sala)</button>
     <label>Código de sala (está en el monitor)</label>
@@ -108,9 +108,9 @@ h1{color:#ffd700;margin-bottom:12px}
 <script>
 const DB = {
 general: [
-{l:"A",t:"Empieza con A",d:"Montaña más alta de América, ubicada en la cordillera de los Andes.",r:"ACONCAGUA"},
-{l:"B",t:"Empieza con B",d:"Ciencia que estudia los seres vivos.",r:"BIOLOGÍA"},
-{l:"C",t:"Empieza con C",d:"Capital de Venezuela.",r:"CARACAS"},
+{l:"A",t:"Empieza con A",d:"Capa de gases que rodea la Tierra.",r:"ATMÓSFERA"},
+{l:"B",t:"Empieza con B",d:"Instrumento con una aguja imantada que señala el norte.",r:"BRÚJULA"},
+{l:"C",t:"Empieza con C",d:"Nombre que recibe cualquier polígono de cuatro lados.",r:"CUADRILÁTERO"},
 {l:"D",t:"Empieza con D",d:"Polígono de diez lados.",r:"DECÁGONO"},
 {l:"E",t:"Empieza con E",d:"Línea imaginaria que divide la Tierra en dos hemisferios.",r:"ECUADOR"},
 {l:"F",t:"Empieza con F",d:"Proceso por el cual las plantas fabrican su alimento con luz solar.",r:"FOTOSÍNTESIS"},
@@ -407,6 +407,64 @@ DB.comida = [
 {l:"Z",t:"Empieza con Z",d:"Hortaliza anaranjada ideal para puré.",r:"ZAPALLO"}
 ];
 
+// Listas extra: una distinta para cada equipo (1ª lista = DB, 2ª y 3ª = MAS)
+const MAS = {general: [
+[
+{l:"A",t:"Empieza con A",d:"País de Oceanía donde viven los canguros.",r:"AUSTRALIA"},
+{l:"B",t:"Empieza con B",d:"Capital de Colombia.",r:"BOGOTÁ"},
+{l:"C",t:"Empieza con C",d:"Órgano que bombea la sangre.",r:"CORAZÓN"},
+{l:"D",t:"Empieza con D",d:"Desembocadura de un río dividida en varios brazos.",r:"DELTA"},
+{l:"E",t:"Empieza con E",d:"Ocultamiento de un astro por otro.",r:"ECLIPSE"},
+{l:"F",t:"Empieza con F",d:"Hueso más largo del cuerpo humano.",r:"FÉMUR"},
+{l:"G",t:"Empieza con G",d:"Fuerza que atrae los objetos hacia el centro de la Tierra.",r:"GRAVEDAD"},
+{l:"H",t:"Empieza con H",d:"Polígono de seis lados.",r:"HEXÁGONO"},
+{l:"I",t:"Empieza con I",d:"País europeo con forma de bota.",r:"ITALIA"},
+{l:"J",t:"Empieza con J",d:"Signo de la escritura del antiguo Egipto.",r:"JEROGLÍFICO"},
+{l:"L",t:"Empieza con L",d:"Pintor de la Mona Lisa.",r:"LEONARDO DA VINCI"},
+{l:"M",t:"Empieza con M",d:"Planeta más cercano al Sol.",r:"MERCURIO"},
+{l:"N",t:"Empieza con N",d:"Octavo planeta del Sistema Solar.",r:"NEPTUNO"},
+{l:"Ñ",t:"Contiene la Ñ",d:"Gran elevación natural del terreno.",r:"MONTAÑA"},
+{l:"O",t:"Empieza con O",d:"Metal cuyo símbolo químico es Au.",r:"ORO"},
+{l:"P",t:"Empieza con P",d:"Órgano que produce la insulina.",r:"PÁNCREAS"},
+{l:"Q",t:"Empieza con Q",d:"Sala donde se realizan las cirugías.",r:"QUIRÓFANO"},
+{l:"R",t:"Empieza con R",d:"Clase de animal a la que pertenecen los lagartos.",r:"REPTIL"},
+{l:"S",t:"Empieza con S",d:"Autor de Romeo y Julieta.",r:"SHAKESPEARE"},
+{l:"T",t:"Empieza con T",d:"Polígono de tres lados.",r:"TRIÁNGULO"},
+{l:"U",t:"Empieza con U",d:"Conjunto de todo lo que existe, incluido el espacio y el tiempo.",r:"UNIVERSO"},
+{l:"V",t:"Empieza con V",d:"Animal que tiene columna.",r:"VERTEBRADO"},
+{l:"X",t:"Contiene la X",d:"Conjunto de palabras de un idioma.",r:"LÉXICO"},
+{l:"Y",t:"Empieza con Y",d:"Material blanco con el que se inmovilizan fracturas.",r:"YESO"},
+{l:"Z",t:"Empieza con Z",d:"Elemento químico cuyo símbolo es Zn.",r:"ZINC"}
+],
+[
+{l:"A",t:"Empieza con A",d:"Continente al que llegó Colón en 1492.",r:"AMÉRICA"},
+{l:"B",t:"Empieza con B",d:"Capital de Alemania.",r:"BERLÍN"},
+{l:"C",t:"Empieza con C",d:"Pigmento que da el color verde a las plantas.",r:"CLOROFILA"},
+{l:"D",t:"Empieza con D",d:"Mineral natural más duro.",r:"DIAMANTE"},
+{l:"E",t:"Empieza con E",d:"Conjunto de todos los huesos del cuerpo.",r:"ESQUELETO"},
+{l:"F",t:"Empieza con F",d:"Número que expresa partes de un entero.",r:"FRACCIÓN"},
+{l:"G",t:"Empieza con G",d:"País donde nacieron los antiguos Juegos Olímpicos.",r:"GRECIA"},
+{l:"H",t:"Empieza con H",d:"Órgano que produce la bilis.",r:"HÍGADO"},
+{l:"I",t:"Empieza con I",d:"Porción de tierra rodeada de agua.",r:"ISLA"},
+{l:"J",t:"Empieza con J",d:"Heroína de la independencia nacida en el Alto Perú.",r:"JUANA AZURDUY"},
+{l:"L",t:"Empieza con L",d:"Distancia de un punto de la Tierra respecto del ecuador.",r:"LATITUD"},
+{l:"M",t:"Empieza con M",d:"Navegante que comenzó la primera vuelta al mundo.",r:"MAGALLANES"},
+{l:"N",t:"Empieza con N",d:"Científico que formuló la ley de gravitación universal.",r:"NEWTON"},
+{l:"Ñ",t:"Contiene la Ñ",d:"Cada uno de los pelos del borde de los párpados.",r:"PESTAÑA"},
+{l:"O",t:"Empieza con O",d:"Capital de Canadá.",r:"OTTAWA"},
+{l:"P",t:"Empieza con P",d:"Pintor del Guernica.",r:"PICASSO"},
+{l:"Q",t:"Empieza con Q",d:"Armadillo andino.",r:"QUIRQUINCHO"},
+{l:"R",t:"Empieza con R",d:"Movimiento cultural europeo de los siglos XV y XVI.",r:"RENACIMIENTO"},
+{l:"S",t:"Empieza con S",d:"Nave que navega bajo el agua.",r:"SUBMARINO"},
+{l:"T",t:"Empieza con T",d:"Capital de Japón.",r:"TOKIO"},
+{l:"U",t:"Empieza con U",d:"Radiación del Sol que broncea la piel.",r:"ULTRAVIOLETA"},
+{l:"V",t:"Empieza con V",d:"Preparado que genera defensas contra una enfermedad.",r:"VACUNA"},
+{l:"X",t:"Contiene la X",d:"Parte del cuerpo entre el cuello y el abdomen.",r:"TÓRAX"},
+{l:"Y",t:"Empieza con Y",d:"Lugar donde hay petróleo o minerales en forma natural.",r:"YACIMIENTO"},
+{l:"Z",t:"Empieza con Z",d:"Franja del cielo dividida en doce signos.",r:"ZODÍACO"}
+]
+]};
+
 const THEMES = {general:'Cultura General',argentina:'Argentina',cine:'Cine y Series',familiar:'Familiar (fácil)',historia:'Historia',geografia:'Geografía',deportes:'Deportes',naturaleza:'Ciencia y Naturaleza',musica:'Música',comida:'Comidas y Cocina',mix:'Mezcla de todo'};
 const $ = id => document.getElementById(id);
 const show = (id, on=true) => $(id).classList.toggle('hidden', !on);
@@ -476,11 +534,13 @@ function startGame(cfg) {
   if(!seats.length) return banner('Falta que entre al menos un jugador');
   stopClock(); gameId++;
   const themes = Object.keys(DB);
-  // En la mezcla, cada letra usa una temática distinta para cada jugador
-  const picks = Array.from({length:25}, () => [...themes].sort(() => Math.random() - 0.5));
+  // Cada equipo recibe su propio rosco. Si la temática tiene una lista para él, la usa;
+  // si no (o en la mezcla), recibe en cada letra otra temática para no repetir preguntas
+  const picks = Array.from({length:25}, () => themes.filter(t => t !== cfg.theme).sort(() => Math.random() - 0.5));
+  const listas = cfg.theme === 'mix' ? [] : [DB[cfg.theme], ...(MAS[cfg.theme] || [])];
   const players = seats.map((seat, i) => ({
     name: seat.name, idx: 0, time: parseInt(cfg.time) || 180, jokers: {},
-    rosco: picks.map((p, n) => ({...DB[cfg.theme === 'mix' ? p[i] : cfg.theme][n], status:'pendiente'}))
+    rosco: picks.map((p, n) => ({...(listas[i] ? listas[i][n] : DB[p[i]][n]), status:'pendiente'}))
   }));
   G = { active: 0, started: false, winner: null, bote: false, players };
 }
